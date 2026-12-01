@@ -239,8 +239,8 @@ public interface carries a duplicate address. Peers are a comma-separated list
 of `address:AS:password:multihop`.
 
 Don't pass a fixed `--bgpRouterID` to a DaemonSet: every node would announce
-itself with the same router ID, which breaks peering or the spreading of
-traffic over the nodes, depending on the router. Generate the manifest
+itself with the same router ID, which breaks peering or traffic distribution
+across the nodes, depending on the router. Generate the manifest
 without it:
 
 ```sh
@@ -347,7 +347,7 @@ kubectl get service hello-eks-a-lb
 curl http://192.168.0.50
 ```
 
-If `curl` hangs although the Service has its `EXTERNAL-IP`, check the kube-vip
+If `curl` hangs even though the Service has its `EXTERNAL-IP`, check the kube-vip
 logs and, from another host on the subnet, whether the address resolves over
 ARP:
 
