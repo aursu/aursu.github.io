@@ -51,6 +51,12 @@ manifest with ([all flags](https://kube-vip.io/docs/installation/flags/)):
   [gratuitous ARP](https://wiki.wireshark.org/Gratuitous_ARP) for an address.
 - `--servicesElection` runs that election per Service (see [ARP](#arp)).
 
+kube-vip announces the addresses with ARP or with BGP. On a small cluster or a
+lab on one flat L2 network, ARP is the simplest choice: nothing changes on the
+routers. BGP pays off once the cluster sits behind a router or ToR switch that
+speaks BGP (FRR, BIRD or hardware) and the traffic should be spread over
+several nodes rather than go through the one node that holds an address.
+
 ### The kube-vip command
 
 The kube-vip image generates its own manifests, so the RBAC settings and the
@@ -340,3 +346,16 @@ Check that the address answers:
 kubectl get service hello-eks-a-lb
 curl http://192.168.0.50
 ```
+
+If `curl` hangs although the Service has its `EXTERNAL-IP`, check the kube-vip
+logs and, from another host on the subnet, whether the address resolves over
+ARP:
+
+```sh
+kubectl -n kube-system logs -l app.kubernetes.io/name=kube-vip-ds
+arping -c 3 192.168.0.50
+ip neigh show 192.168.0.50
+```
+
+The usual causes are a kube-proxy that was not restarted after enabling strict
+ARP, and kube-vip announcing on the wrong interface.
