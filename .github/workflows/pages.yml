@@ -5,6 +5,7 @@ name: Pages
 #   /minio/                 the aursu/minio documentation, built from
 #                           aursu/docs with its build-pages.sh
 #   /server/minio/release/  release information for the server's self-update
+#   /client/mc/release/     the same for mc
 # The schedule picks up changes merged into aursu/docs and new releases.
 
 on:
@@ -63,36 +64,49 @@ jobs:
           pip install -r docs/requirements.txt
           ./docs/build-pages.sh "$GITHUB_WORKSPACE/_site/minio"
 
-      # The release information files that `mc admin update` and the server's
-      # update check read, in dl.min.io's layout (aursu/minio note 78):
-      #   /server/minio/release/linux-<arch>/minio.sha256sum
-      #   = "<sha256> minio.<release tag>"
-      # for the newest aursu/minio release that has the binary's checksum and
-      # signature attached. The binaries themselves stay on GitHub Releases.
+      # Release information for self-update, in dl.min.io's layout:
+      #   /server/minio/release/linux-<arch>/minio.sha256sum  (mc admin update,
+      #     the server's update check; aursu/minio note 78)
+      #   /client/mc/release/linux-<arch>/mc.sha256sum        (mc update;
+      #     aursu/mc note 13)
+      # Each holds "<sha256> <name>.<release tag>" for the newest release of
+      # the repository that has both binaries' checksums and signatures
+      # attached. The binaries themselves stay on GitHub Releases.
       - name: Release information for self-update
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="$(gh api 'repos/aursu/minio/releases?per_page=20' --jq '
-            [.[] | select(.draft | not) | select(.prerelease | not)
-                 | select([.assets[].name] | (index("minio-linux-amd64.sha256sum") and index("minio-linux-amd64.minisig")
-                                              and index("minio-linux-arm64.sha256sum") and index("minio-linux-arm64.minisig")))
-            ][0].tag_name // ""')"
-          if [[ -z $tag ]]; then
-            echo "::warning::no aursu/minio release carries signed binaries yet; no update information published"
-            exit 0
-          fi
-          [[ $tag =~ ^RELEASE\.[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z(\.[A-Za-z0-9-]+){0,2}$ ]] ||
-            { echo "::error::unexpected release tag $tag"; exit 1; }
-          for arch in amd64 arm64; do
-            sum="$(curl -fsSL "https://github.com/aursu/minio/releases/download/$tag/minio-linux-$arch.sha256sum" | awk '{ print $1 }')"
-            [[ $sum =~ ^[0-9a-f]{64}$ ]] || { echo "::error::bad checksum for linux-$arch: $sum"; exit 1; }
-            install -d "_site/server/minio/release/linux-$arch"
-            printf '%s minio.%s\n' "$sum" "$tag" >"_site/server/minio/release/linux-$arch/minio.sha256sum"
-            cat "_site/server/minio/release/linux-$arch/minio.sha256sum"
-          done
+          # publish <repository> <binary name> <site directory>
+          publish() {
+            local repo=$1 name=$2 dir=$3 tag arch sum
+            # shellcheck disable=SC2016 # jq variables, not shell ones
+            tag="$(ASSET_NAME=$name gh api "repos/aursu/$repo/releases?per_page=20" --jq '
+              $ENV.ASSET_NAME as $n
+              | [.[] | select(.draft | not) | select(.prerelease | not)
+                     | select([.assets[].name] as $a
+                              | [$n+"-linux-amd64.sha256sum", $n+"-linux-amd64.minisig",
+                                 $n+"-linux-arm64.sha256sum", $n+"-linux-arm64.minisig"]
+                              | all(. as $f | $a | index($f)))
+                ][0].tag_name // ""')"
+            if [[ -z $tag ]]; then
+              echo "::warning::no aursu/$repo release carries signed binaries yet; no update information for $name"
+              return 0
+            fi
+            [[ $tag =~ ^RELEASE\.[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}Z(\.[A-Za-z0-9-]+){0,2}$ ]] ||
+              { echo "::error::unexpected aursu/$repo release tag $tag"; return 1; }
+            for arch in amd64 arm64; do
+              # The release-asset CDN sometimes answers 618 (jwt:expired); retry.
+              sum="$(curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 "https://github.com/aursu/$repo/releases/download/$tag/$name-linux-$arch.sha256sum" | awk '{ print $1 }')"
+              [[ $sum =~ ^[0-9a-f]{64}$ ]] || { echo "::error::bad $name checksum for linux-$arch: $sum"; return 1; }
+              install -d "_site/$dir/linux-$arch"
+              printf '%s %s.%s\n' "$sum" "$name" "$tag" >"_site/$dir/linux-$arch/$name.sha256sum"
+              echo "$dir/linux-$arch/$name.sha256sum: $(cat "_site/$dir/linux-$arch/$name.sha256sum")"
+            done
+          }
+          publish minio minio server/minio/release
+          publish mc mc client/mc/release
 
       - uses: actions/upload-pages-artifact@v5.0.0
         with:
