@@ -1,40 +1,85 @@
 ---
 layout: post
-title:  "Build RPM packages"
-date:   2021-07-17 14:25:00 +0200
+title: "Build RPM packages"
+date: 2021-07-17 14:25:00 +0200
+last_modified_at: 2026-12-01
 categories: rpm build
+description: >-
+  Why outdated distribution packages push you to build your own RPMs, why a
+  shared build host breaks them, and how Docker and Docker Compose fix it.
 ---
 
-For a long time I use CentOS to run WEB application or/and Hosting services
+> **Update, December 2026.** CentOS Linux 8 reached end of life on
+> 2021-12-31 and CentOS Linux 7 on 2024-06-30
+> ([CentOS announcement](https://www.centos.org/centos-linux-eol/)). The
+> question below of where to move has been answered by Rocky Linux,
+> AlmaLinux and CentOS Stream. The build approach itself has not changed.
 
-There is `CentOS 7` which is LTS version till mid 2024 according to [product specifications](https://wiki.centos.org/About/Product). Which is quite enough time in order to decide where to go - either upgrade to  `CentOS Stream` or use other OS solutions (eg [OpenSUSE](https://get.opensuse.org/leap/) or any of replacement projects like [AlmaLinux](https://almalinux.org), [Rocky Linux](https://rockylinux.org), [Oracle Linux](https://www.oracle.com/linux/) etc).
+For a long time I have used CentOS to run web applications and hosting
+services.
 
-At least in 2023-2024 it would be more obvious if CentOS 8 replacement distributions are successfull, well supported with strong community or not.
+CentOS 7 is a long-term release, supported until mid-2024. That is enough time
+to decide where to go next: upgrade to CentOS Stream, or move to another
+distribution such as [openSUSE Leap](https://get.opensuse.org/leap/) or one of
+the CentOS 8 rebuilds ([AlmaLinux](https://almalinux.org),
+[Rocky Linux](https://rockylinux.org), [Oracle Linux](https://www.oracle.com/linux/)).
+By 2023–2024 it should be clear whether those rebuilds are successful, well
+supported and backed by a strong community.
 
-I don't see any troubles to use `CentOS Stream`. Of course considering their new model of distribution it would be more important to shift attention to OS patch management process within organisation. But in general it is very positive movement as it will introduce faster access to never and better versions of software out of the box. Which in turn will eliminate the need to build own/custom packages, support custom corporate repositories, OS builds and customizations etc.
+I see no problem in using CentOS Stream. Its model shifts more attention to
+patch management inside the organisation, but in general it is a very positive
+move: newer software out of the box removes much of the need to build custom
+packages and to maintain custom corporate repositories and OS builds.
 
-Outdated stock packages are always a trouble. For example, in CentOS 7 default version of PHP is 5.4.16.
-Nowadays it is hard even to find PHP-based applications which support this version of PHP. The same btw valid for rsyslog, systemd, kernel etc. In case of PHP there is a great solution like [Remi's RPM repository](https://rpms.remirepo.net) but in case of `kernel` or `systemd` it is not so easy to find never versions.
+## Why build packages at all
 
-Therefore the best way is to upgrade to `CentOS 8` of course, but otherwise the only solution is to use either upstream versions of software, which, for example, works quite well in case of [Rsyslog](https://www.rsyslog.com/rhelcentos-rpms/), [Nginx](http://nginx.org/en/linux_packages.html#RHEL-CentOS), [OpenRresty](https://openresty.org/en/linux-packages.html#centos), or to build own packages using [RPM build process](https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html-single/rpm_packaging_guide/index).
+Outdated stock packages are always a problem. In CentOS 7 the default PHP is
+5.4.16, and it is hard to find a PHP application that still supports it. The
+same holds for rsyslog, systemd, the kernel and more. For PHP there is a great
+solution, [Remi's RPM repository](https://rpms.remirepo.net); for the kernel or
+systemd newer versions are much harder to find.
 
-Another case to use RPM build is own software distribution.
+So the best way is to upgrade the OS. Otherwise the only options are upstream
+packages, which work well for [rsyslog](https://www.rsyslog.com/rhelcentos-rpms/),
+[nginx](https://nginx.org/en/linux_packages.html#RHEL) and
+[OpenResty](https://openresty.org/en/linux-packages.html#centos), or building
+your own packages with
+[rpmbuild](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/packaging_and_distributing_software/index).
+Shipping your own software is another reason to build RPMs.
 
-The trouble with rpmbuild process has always been the build environment isolation within build server.
+## The trouble with a shared build host
 
-For example, usually it is bad idea to build `httpd` package on the server where recently has been done `php` build (without pre-build server cleanup). Any PHP build usually requires a lot of dependencies in order to provide multiple useful and just-in-case extensions to its users. Apache as a web/application service could require PHP itself but not whole set of its dependencies and in general it is very minimalystic. But there are autoconfiguration scripts within both software distributions (made with [autotools](https://www.gnu.org/software/automake/manual/html_node/Autotools-Introduction.html)) which try to detect provided by build environment features automatically as much as possible and include them into final build. As a result Apache will include some unexpected modules (which have been found by autoconf). In turn RPM package manager will require additional dependencies in order to install such `httpd` package - which also unexpected. It is usually not a trouble if PHP and Apache are installed on the same host and use same RPM repositories. But separate Apache installation could produce unexpected RPM dependencies issues especially if PHP build uses separate repositories set.
+The problem with rpmbuild has always been isolating the build environment on
+the build server.
 
-It was also very annoying to use separate build environment for RPM build. Especially when some patches are under development or separate build configuration should be created nad tested. Fedora project has separate framework for RPM packaging organisation - [Koji](https://fedoraproject.org/wiki/Koji) which uses [Mock](https://github.com/rpm-software-management/mock/wiki) for chroot isolation of build process. But I think it is suitable when you build a lot of packages for multiple architectures but not few software pieces on top of standard OS distribution.
+It is usually a bad idea, for example, to build `httpd` on a server where `php`
+has just been built without cleaning up first. A PHP build pulls in many
+dependencies to provide every useful (and just-in-case) extension. Apache needs
+PHP at most, not its whole set of dependencies, and is minimalistic on its own.
+But both projects use [autotools](https://www.gnu.org/software/automake/manual/html_node/Autotools-Introduction.html)
+configure scripts, which detect as many features of the build environment as
+they can and build them in. Apache then ends up with unexpected modules found
+by `configure`, and the RPM requires unexpected dependencies. That does not
+matter when PHP and Apache run on the same host from the same repositories, but
+a separate Apache installation can hit dependency problems, especially when
+PHP was built against a different set of repositories.
 
-All described issue has been resolved using `Docker` and `Docker Compose`. Build environment isolation and even better - minimalistyc build system which could be reproduced easily on any environment (Linux PC, Mac laptop, Windows workstation etc). This is the main benefit - so no way leftovers after previous build could affect current build process. Also using `Docker Compose` it is posssible to configure build workflow for parallel build of multiple configurations for multiple OSes.
+A separate build environment per package was also tedious, especially while
+developing patches or testing a new build configuration. The Fedora project
+has a framework for this, [Koji](https://fedoraproject.org/wiki/Koji), which
+uses [Mock](https://github.com/rpm-software-management/mock/wiki) to build in a
+chroot. It suits building many packages for many architectures, less so a few
+packages on top of a standard distribution.
 
-This approach also provided ability to use CI/CD platforms such as `Circle CI`, `Travis CI`, `Github Actions` and finally `Jenkins CI` and `GitLab CI` in order to automate RPM build and deployment into repositories. Later this process has been extended with distribution of Docker images with preinstalled software for Web applications development and production operation.
+## Docker and Docker Compose
 
-...
+Docker and Docker Compose solved all of this. Each build runs in a clean,
+minimal environment that is easy to reproduce anywhere: a Linux PC, a Mac
+laptop, a Windows workstation. Nothing left over from a previous build can
+affect the current one. With Docker Compose one workflow builds several
+configurations for several distributions in parallel.
 
-
-
-
-
-
-
+The same containers run in CI: CircleCI, Travis CI, GitHub Actions, Jenkins and
+GitLab CI build the packages and publish them to repositories. Later the same
+pipeline also produced Docker images with the software preinstalled, for
+developing and running web applications.

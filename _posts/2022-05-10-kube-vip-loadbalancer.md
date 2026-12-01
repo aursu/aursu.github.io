@@ -1,136 +1,133 @@
 ---
 layout: post
-title:  "Kube-Vip Load Balancer for On-Premise Kubernetes"
-date:   2022-05-10 10:35:00 +0200
+title: "Kube-Vip Load Balancer for On-Premise Kubernetes"
+date: 2022-05-10 10:35:00 +0200
+last_modified_at: 2026-12-01
 categories: kubernetes networking
+description: >-
+  Services of type LoadBalancer on bare metal with kube-vip as a DaemonSet:
+  the cloud provider for addresses, ARP or BGP to announce them, and a quick
+  test.
 ---
 
-`kube-vip` is an open-source project that aims to simplify providing load balancing services for Kubernetes clusters.
+> **Update, December 2026.** Commands and manifests are for kube-vip
+> **v1.3.2**; the post was first written for v0.4.4. The documentation moved
+> to [kube-vip.io/docs](https://kube-vip.io/docs/), and a Service now asks for
+> its address with the `kube-vip.io/loadbalancerIPs` annotation, because
+> `spec.loadBalancerIP` is deprecated since Kubernetes 1.24.
 
-In cloud-based Kubernetes clusters, services are usually exposed by using load balancers provided by cloud vendors. However, cloud-based load balancers are unavailable in bare-metal environments. `kube-vip` allows users to create LoadBalancer Services in bare-metal, edge, and virtualization environments for external access, and provides the same user experience as cloud-based load balancers.
+[kube-vip](https://kube-vip.io) is an open-source project that provides load
+balancing for Kubernetes clusters.
 
-## Installation 
+In the cloud, Services are exposed through load balancers that the cloud
+provider runs. On bare metal, at the edge or in virtualised environments there
+is no such load balancer. kube-vip lets you create `LoadBalancer` Services
+there too, with the same experience as in the cloud.
 
-Following documentation, especially [`Installation` section](https://kube-vip.chipzoller.dev/docs/installation/),
-there are 2 ways to install it into Kubernetes cluster:
+## Installation
 
-1. [`Static Pods`](https://kube-vip.chipzoller.dev/docs/installation/static/) which is primarily required for `kubeadm` as this is due to the sequence of actions performed by `kubeadm`.
+The [installation guide](https://kube-vip.io/docs/installation/) offers two
+ways to run kube-vip:
 
-2. [`DaemonSet`](https://kube-vip.chipzoller.dev/docs/installation/daemonset/) when we can apply `kube-vip` to the cluster once the first node has been brought up.
+1. As [static Pods](https://kube-vip.io/docs/installation/static/), mainly for
+   `kubeadm`, because of the order in which `kubeadm` brings the control plane
+   up.
+2. As a [DaemonSet](https://kube-vip.io/docs/installation/daemonset/), applied
+   once the first node is up.
 
-Unlike running `kube-vip` as a static Pod there are a few more things that may need configuring when running `kube-vip` as a `DaemonSet`.
+This post uses the DaemonSet. Its behaviour depends on the flags used to
+generate the manifest ([all flags](https://kube-vip.io/docs/installation/flags/)):
 
-The functionality of `kube-vip` depends on the flags used to create the manifest.
+- `--controlplane` provides and announces a virtual IP for the control plane
+  (given with `--address`).
+- `--services` load-balances Services: kube-vip watches Services of type
+  `LoadBalancer` and, once an address is assigned (by a cloud controller,
+  optionally the kube-vip one), announces it over ARP or BGP.
+- `--inCluster` makes kube-vip use the `kube-vip` ServiceAccount; a DaemonSet
+  needs it.
+- `--leaderElection` enables
+  [Kubernetes leader election](https://kubernetes.io/blog/2016/01/simple-leader-election-with-kubernetes/)
+  for ARP: only the leader may send
+  [gratuitous ARP](https://wiki.wireshark.org/Gratuitous_ARP) for an address.
 
-By passing in `--controlplane` we instruct `kube-vip` to provide and advertise a virtual IP (which must be specified via flag `--address`) to be used by the control plane.
+### Install the kube-vip cloud provider
 
-By passing in `--services` we tell `kube-vip` to provide load balancing for Kubernetes Service resources created inside the cluster.  It will watch Services of type `LoadBalancer` and once their `spec.LoadBalancerIP` is updated (typically by a cloud controller, including (optionally) the one provided by `kube-vip` in on-prem scenarios) it will advertise this address using BGP/ARP.
+The [kube-vip cloud provider](https://kube-vip.io/docs/usage/cloud-provider/)
+assigns addresses to `LoadBalancer` Services from a pool, like a public cloud's
+controller does:
 
-By passing in `--inCluster` we instruct `kube-vip` to use `ServiceAccount` called `kube-vip` (`serviceAccountName: kube-vip`). It is required for `kube-vip` as `DaemonSet`.
-
-By passing in `--leaderElection` we instruct `kube-vip` to enable [Kubernetes leader election](https://kubernetes.io/blog/2016/01/simple-leader-election-with-kubernetes/) used by ARP, as only the leader can broadcast [ARP](https://wiki.wireshark.org/Gratuitous_ARP)
-
-### [Install the kube-vip Cloud Provider](https://kube-vip.chipzoller.dev/docs/usage/cloud-provider/#install-the-kube-vip-cloud-provider)
-
-The `kube-vip` cloud provider can be used to populate an IP address for Services of type `LoadBalancer` similar to what public cloud providers allow through a Kubernetes CCM.
-
-Install it  using either latest image from Docker Hub:
-
-```
-kubectl apply -f https://kube-vip.io/manifests/controller.yaml
-```
-
-or latest image from GitHub Packages (ghcr.io):
-
-```
+```sh
 kubectl apply -f https://raw.githubusercontent.com/kube-vip/kube-vip-cloud-provider/main/manifest/kube-vip-cloud-controller.yaml
 ```
 
 ### Create the RBAC settings
 
-Since `kube-vip` as a `DaemonSet` runs as a regular resource, it still needs the correct access to be able to watch Kubernetes Services and other objects. In order to do this, RBAC resources must be created which include a `ServiceAccount`, `ClusterRole`, and `ClusterRoleBinding` and can be applied this with the command:
+As a DaemonSet kube-vip runs as a regular workload and needs access to watch
+Services and other objects: a ServiceAccount, a ClusterRole and a
+ClusterRoleBinding.
 
-```
+```sh
 kubectl apply -f https://kube-vip.io/manifests/rbac.yaml
 ```
 
-###  [Create a global CIDR or IP Range](https://kube-vip.chipzoller.dev/docs/usage/cloud-provider/#create-a-global-cidr-or-ip-range)
+### Create a global address range
 
-```
-apiVersion: v1
-data:
-  range-global: 192.168.0.33-192.168.0.62
-kind: ConfigMap
-metadata:
-  name: kubevip
-  namespace: kube-system
+The cloud provider takes addresses from the `kubevip` ConfigMap in
+`kube-system`:
+
+```sh
+kubectl create configmap -n kube-system kubevip \
+  --from-literal range-global=192.168.0.33-192.168.0.62
 ```
 
-### [Enable strict ARP in kube-proxy](https://kube-vip.io/kubernetes/arp/)
+### Enable strict ARP in kube-proxy
 
-Use next command to apply changes into `kube-proxy`:
+If kube-proxy runs in IPVS mode, enable strict ARP so that nodes do not answer
+ARP requests for addresses they do not own (see
+[MetalLB's explanation](https://metallb.io/installation/#preparation)):
 
-```
+```sh
 kubectl get configmap kube-proxy -n kube-system -o yaml | \
-sed -e "s/strictARP: false/strictARP: true/" | \
-kubectl apply -f - -n kube-system
+  sed -e "s/strictARP: false/strictARP: true/" | \
+  kubectl apply -f - -n kube-system
 ```
 
-### [Generating a Manifest](https://kube-vip.chipzoller.dev/docs/installation/static/#generating-a-manifest)
+## Generate the manifest
 
-It is possible to use the `kube-vip` container itself to generate `DaemonSet` manifest. We do this by running the `kube-vip` image as a container and passing in the various [flags](https://kube-vip.chipzoller.dev/docs/installation/flags/) for the capabilities we want to enable.
+The kube-vip image generates its own DaemonSet manifest. Choose the version
+from the [releases](https://github.com/kube-vip/kube-vip/releases):
 
-#### Set configuration details
-
-We use environment variables to predefine the values of the inputs to supply to `kube-vip`.
-
-Set the `VIP` address to be used for the control plane:
-
-```
-export VIP=192.168.0.40
+```sh
+export KVVERSION=v1.3.2
 ```
 
-Get the latest version of the `kube-vip` release by parsing the GitHub API. This step requires that `jq` and `curl` are installed.
+or take the latest one (needs `curl` and `jq`):
 
-```
-KVVERSION=$(curl -sL https://api.github.com/repos/kube-vip/kube-vip/releases | jq -r ".[0].name")
-```
-
-To set manually instead, find the desired [release tag](https://github.com/kube-vip/kube-vip/releases):
-
-```
-export KVVERSION=v0.4.4
+```sh
+KVVERSION=$(curl -sL https://api.github.com/repos/kube-vip/kube-vip/releases/latest | jq -r ".tag_name")
 ```
 
-#### Creating the manifest
+Then make `kube-vip` a command that runs the image. With containerd:
 
-With the input values now set, we can pull and run the `kube-vip` image supplying it the desired flags and values.
-
-Depending on the container runtime, use one of the two commands to create a `kube-vip` command which runs the `kube-vip` image as a container.
-
-For containerd, run the below command (see [Creating the manifest](https://kube-vip.chipzoller.dev/docs/installation/static/#creating-the-manifest) of original documentation):
-
-```
+```sh
+ctr image pull ghcr.io/kube-vip/kube-vip:$KVVERSION
 alias kube-vip="ctr run --rm --net-host ghcr.io/kube-vip/kube-vip:$KVVERSION vip /kube-vip"
 ```
 
-For Docker, run the below command:
+With Docker:
 
-```
+```sh
 alias kube-vip="docker run --rm --network host ghcr.io/kube-vip/kube-vip:$KVVERSION"
 ```
 
-#### ARP
+### ARP
 
-With the inputs and alias command set, we can run the `kube-vip` container to generate a manifest. This is assumed to run on the control plane node.
+kube-vip can send a gratuitous ARP so that every host on the network learns at
+once that the address moved to another MAC. With leader election, the elected
+instance binds the address to its default interface; Services of type
+`LoadBalancer` work the same way.
 
-`kube-vip` can optionally be configured to broadcast a Gratuitous ARP that will typically immediately notify all local hosts that the VIP-to-MAC address mapping has changed.
-
-This configuration will create a manifest that starts `kube-vip` providing Kubernetes Service management using the `leaderElection` method and ARP. When this instance is elected as the leader, it will bind the `vip` to default network interface. This is the same behavior for Services of type `LoadBalancer`.
-
-When creating the `kube-vip` installation manifest as a `DaemonSet`, the manifest subcommand takes the value `daemonset`. The flag `--inCluster` is also needed to configure the `DaemonSet` to use a `ServiceAccount`.
-
-```
+```sh
 kube-vip manifest daemonset \
     --inCluster \
     --services \
@@ -138,17 +135,27 @@ kube-vip manifest daemonset \
     --leaderElection
 ```
 
-#### Example ARP Manifest
+The output for v1.3.2:
 
-```
----
+```yaml
+Unable to find image 'ghcr.io/kube-vip/kube-vip:v1.3.2' locally
+v1.3.2: Pulling from kube-vip/kube-vip
+67d6dd538c7c: Pulling fs layer
+21ce81c7c3c0: Pulling fs layer
+44136fa355b3: Already exists
+21ce81c7c3c0: Download complete
+ce95436d5dfb: Download complete
+21ce81c7c3c0: Pull complete
+67d6dd538c7c: Download complete
+67d6dd538c7c: Pull complete
+Digest: sha256:50b25c001fe19628a932b42ec6f8ec31bb65a5e1811a723a57ceddbc5cd5aade
+Status: Downloaded newer image for ghcr.io/kube-vip/kube-vip:v1.3.2
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
-  creationTimestamp: null
   labels:
     app.kubernetes.io/name: kube-vip-ds
-    app.kubernetes.io/version: v0.4.4
+    app.kubernetes.io/version: v1.3.2
   name: kube-vip-ds
   namespace: kube-system
 spec:
@@ -157,10 +164,9 @@ spec:
       app.kubernetes.io/name: kube-vip-ds
   template:
     metadata:
-      creationTimestamp: null
       labels:
         app.kubernetes.io/name: kube-vip-ds
-        app.kubernetes.io/version: v0.4.4
+        app.kubernetes.io/version: v1.3.2
     spec:
       containers:
       - args:
@@ -168,12 +174,35 @@ spec:
         env:
         - name: vip_arp
           value: "true"
+        - name: port
+          value: "6443"
+        - name: vip_nodename
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        - name: dns_mode
+          value: first
+        - name: dhcp_mode
+          value: ipv4
         - name: svc_enable
           value: "true"
+        - name: svc_leasename
+          value: plndr-svcs-lock
         - name: vip_leaderelection
           value: "true"
-        image: ghcr.io/kube-vip/kube-vip:v0.4.4
-        imagePullPolicy: Always
+        - name: vip_leasename
+          value: plndr-cp-lock
+        - name: vip_leaseduration
+          value: "15"
+        - name: vip_renewdeadline
+          value: "10"
+        - name: vip_retryperiod
+          value: "2"
+        - name: vip_address
+        - name: prometheus_server
+          value: :2112
+        image: ghcr.io/kube-vip/kube-vip:v1.3.2
+        imagePullPolicy: IfNotPresent
         name: kube-vip
         resources: {}
         securityContext:
@@ -181,29 +210,23 @@ spec:
             add:
             - NET_ADMIN
             - NET_RAW
+            drop:
+            - ALL
       hostNetwork: true
       serviceAccountName: kube-vip
   updateStrategy: {}
-status:
-  currentNumberScheduled: 0
-  desiredNumberScheduled: 0
-  numberMisscheduled: 0
-  numberReady: 0
 ```
 
-#### BGP
+### BGP
 
-This configuration will create a manifest that starts `kube-vip` providing Kubernetes Service management. Unlike ARP, all nodes in the BGP configuration will advertise virtual IP addresses.
+With BGP every node announces the addresses. The address is bound to `lo`, so
+that no public interface carries a duplicate address. Peers are a
+comma-separated list of `address:AS:password:multihop`; the router ID is
+required.
 
-> Note: we bind the address to `lo` as we don't want multiple devices that have the same address on public interfaces. We must specify at least one peer in a comma-separated list in the format of `address:AS:password:multihop`. The `routerID` needs to be specified as well.
-
-```
-export INTERFACE=lo
-```
-
-```
+```sh
 kube-vip manifest daemonset \
-    --interface $INTERFACE \
+    --interface lo \
     --inCluster \
     --services \
     --bgp \
@@ -211,16 +234,15 @@ kube-vip manifest daemonset \
     --bgppeers 192.168.0.10:65000::false,192.168.0.11:65000::false,192.168.0.12:65000::false
 ```
 
-#### Example BGP Manifest
+The output for v1.3.2:
 
-```
+```yaml
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
-  creationTimestamp: null
   labels:
     app.kubernetes.io/name: kube-vip-ds
-    app.kubernetes.io/version: v0.4.4
+    app.kubernetes.io/version: v1.3.2
   name: kube-vip-ds
   namespace: kube-system
 spec:
@@ -229,10 +251,9 @@ spec:
       app.kubernetes.io/name: kube-vip-ds
   template:
     metadata:
-      creationTimestamp: null
       labels:
         app.kubernetes.io/name: kube-vip-ds
-        app.kubernetes.io/version: v0.4.4
+        app.kubernetes.io/version: v1.3.2
     spec:
       containers:
       - args:
@@ -240,22 +261,43 @@ spec:
         env:
         - name: vip_arp
           value: "false"
+        - name: port
+          value: "6443"
+        - name: vip_nodename
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
         - name: vip_interface
           value: lo
+        - name: dns_mode
+          value: first
+        - name: dhcp_mode
+          value: ipv4
         - name: svc_enable
           value: "true"
+        - name: svc_leasename
+          value: plndr-svcs-lock
         - name: bgp_enable
           value: "true"
         - name: bgp_routerid
           value: 192.168.0.1
         - name: bgp_as
           value: "65000"
+        - name: bgp_peeraddress
+        - name: bgp_peerpass
         - name: bgp_peeras
           value: "65000"
+        - name: bgp_hold_time
+          value: "30"
+        - name: bgp_keepalive_interval
+          value: "10"
         - name: bgp_peers
           value: 192.168.0.10:65000::false,192.168.0.11:65000::false,192.168.0.12:65000::false
-        image: ghcr.io/kube-vip/kube-vip:v0.4.4
-        imagePullPolicy: Always
+        - name: vip_address
+        - name: prometheus_server
+          value: :2112
+        image: ghcr.io/kube-vip/kube-vip:v1.3.2
+        imagePullPolicy: IfNotPresent
         name: kube-vip
         resources: {}
         securityContext:
@@ -263,130 +305,66 @@ spec:
             add:
             - NET_ADMIN
             - NET_RAW
+            drop:
+            - ALL
       hostNetwork: true
       serviceAccountName: kube-vip
   updateStrategy: {}
-status:
-  currentNumberScheduled: 0
-  desiredNumberScheduled: 0
-  numberMisscheduled: 0
-  numberReady: 0
 ```
 
-### Creating manifest on CRI-O
+Save the output to a file and apply it:
 
-`crictl` command operates with Pods, therefore it is difficult to use `crictl run`
-
-Instead it is better to create Kubernetes manifests.
-
-#### ARP
-
-```
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: kube-vip-manifest-ds
-spec:
-  selector:
-    matchLabels:
-      app: kube-vip-manifest-arp
-  replicas: 1
-  template:
-    metadata:
-      labels:
-        app: kube-vip-manifest-arp
-    spec:
-      containers:
-      - name: kube-vip-manifest
-        image: ghcr.io/kube-vip/kube-vip:v0.4.4
-        command:
-         - '/kube-vip'
-         - 'manifest'
-         - 'daemonset'
-         - '--services'
-         - '--arp'
-         - '--inCluster'
-         - '--leaderElection'
-      hostNetwork: true
+```sh
+kubectl apply -f kube-vip-ds.yaml
 ```
 
-#### BGP
+### On CRI-O
 
-```
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: kube-vip-manifest-ds
-spec:
-  selector:
-    matchLabels:
-      app: kube-vip-manifest-bgp
-  replicas: 1
-  template:
-    metadata:
-      labels:
-        app: kube-vip-manifest-bgp
-    spec:
-      containers:
-      - name: kube-vip-manifest
-        image: ghcr.io/kube-vip/kube-vip:v0.4.4
-        command:
-         - '/kube-vip'
-         - 'manifest'
-         - 'daemonset'
-         - '--inCluster'
-         - '--interface'
-         - 'lo'
-         - '--services'
-         - '--bgp'
-         - '--bgpRouterID'
-         - '192.168.0.1'
-         - '--bgppeers'
-         - '192.168.0.6:65000::false,192.168.0.7:65000::false,192.168.0.9:65000::false'
-      hostNetwork: true
+`crictl` works with Pods, so `crictl run` is awkward for a one-off command.
+Run the generator as a Pod in the cluster instead and read its output:
+
+```sh
+kubectl run kube-vip-manifest --restart=Never \
+  --image=ghcr.io/kube-vip/kube-vip:v1.3.2 --command -- \
+  /kube-vip manifest daemonset --inCluster --services --arp --leaderElection
+kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/kube-vip-manifest
+kubectl logs pod/kube-vip-manifest > kube-vip-ds.yaml
+kubectl delete pod kube-vip-manifest
 ```
 
-To apply this manifest, use next command:
+For BGP, pass the BGP flags from the section above instead.
 
-```
-kubectl apply -f kube-vip-manifest-ds.yaml 
-```
+## Test it
 
-To get just generated manifest, use next command:
+Deploy the [Hello EKS Anywhere](https://anywhere.eks.amazonaws.com/docs/tasks/workload/test-app/)
+test application:
 
-```
-kubectl logs deploy/kube-vip-manifest-ds > kube-vip-ds-bgp.yaml
-```
-
-## Testing
-
-Deploy the [Hello EKS Anywhere](https://anywhere.eks.amazonaws.com/docs/tasks/workload/test-app/) test application.
-
-```
-kubectl apply -f "https://anywhere.eks.amazonaws.com/manifests/hello-eks-a.yaml"
+```sh
+kubectl apply -f https://anywhere.eks.amazonaws.com/manifests/hello-eks-a.yaml
 ```
 
-### Create load balancer service:
+The manifest has its own Service named `hello-eks-a`; add a second one of
+type `LoadBalancer`. The annotation asks for a fixed address; without it the
+cloud provider picks one from the range:
 
-```
----
+```yaml
 apiVersion: v1
 kind: Service
 metadata:
-  name: hello-eks-a
+  name: hello-eks-a-lb
+  annotations:
+    kube-vip.io/loadbalancerIPs: "192.168.0.50"
 spec:
   type: LoadBalancer
   selector:
     app: hello-eks-a
   ports:
     - port: 80
-  loadBalancerIP: 192.168.0.50
 ```
 
-### Test it 
+Check that the address answers:
 
-```
+```sh
+kubectl get service hello-eks-a-lb
 curl http://192.168.0.50
 ```

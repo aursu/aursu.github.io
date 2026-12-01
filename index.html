@@ -1,50 +1,41 @@
 ---
 layout: default
-title: Blog
-description: "Blog posts"
+title: Notebook
 ---
+<section class="intro">
+  <h1>{{ site.title }}</h1>
+  <p class="lead">{{ site.description }}</p>
+</section>
 
-<div class="posts-container mx-auto px-3 my-5">
-  <div class="posts">
-    {% for post in paginator.posts -%}
-      {%- assign lazyload = true -%}
+<section class="projects" aria-labelledby="projects-title">
+  <h2 id="projects-title">MinIO fork</h2>
+  <div class="cards">
+    <a class="card" href="{{ '/minio/' | relative_url }}">
+      <strong>Documentation</strong>
+      <span>Install, operate and use the <code>aursu/minio</code> object store.</span>
+    </a>
+    <a class="card" href="{{ '/downloads/' | relative_url }}">
+      <strong>Downloads</strong>
+      <span><code>minio</code> and <code>mc</code> for Linux amd64 and arm64, container images.</span>
+    </a>
+    <a class="card" href="https://github.com/aursu/minio">
+      <strong>Source</strong>
+      <span>The server, <code>mc</code>, the console and the documentation on GitHub.</span>
+    </a>
+  </div>
+</section>
 
-      {%- if forloop.first == true -%}
-        {%- assign lazyload = false -%}
-      {%- endif %}
-
-      <div class="post">
-        <h1 class="post-title fw-500">
-          <a href="{{ post.url }}">
-            {{ post.title }}
-          </a>
-        </h1>
-
-        {%- include author-info.html do_lazyload=lazyload -%}
-
-        {% if post.video -%}
-          {%- include video.html do_lazyload=lazyload -%}
-        {%- endif %}
-
-        {{ post.content }}
+<section class="posts" aria-labelledby="posts-title">
+  <h2 id="posts-title">Posts</h2>
+  <ul class="post-list">
+    {%- for post in site.posts %}
+    <li>
+      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
+      <div>
+        <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+        <p>{{ post.description | default: post.excerpt | strip_html | truncatewords: 40 }}</p>
       </div>
+    </li>
     {%- endfor %}
-  </div>
-
-  <div class="pagination">
-    {% if paginator.next_page -%}
-      <a class="pagination-item older" href="/page{{ paginator.next_page }}/">Older</a>
-    {%- else -%}
-      <span class="pagination-item older">Older</span>
-    {%- endif %}
-    {% if paginator.previous_page -%}
-      {%- if paginator.page == 2 -%}
-        <a class="pagination-item newer" href="/">Newer</a>
-      {%- else -%}
-        <a class="pagination-item newer" href="/page{{ paginator.previous_page }}/">Newer</a>
-      {%- endif -%}
-    {%- else -%}
-      <span class="pagination-item newer">Newer</span>
-    {%- endif %}
-  </div>
-</div>
+  </ul>
+</section>
