@@ -15,6 +15,10 @@ description: >-
 > to [kube-vip.io/docs](https://kube-vip.io/docs/), and a Service now asks for
 > its address with the `kube-vip.io/loadbalancerIPs` annotation, because
 > `spec.loadBalancerIP` is deprecated since Kubernetes 1.24.
+>
+> The BGP example gives each node its own router ID, the ARP example elects a
+> leader per Service, and the RBAC settings and the cloud provider are pinned
+> to a version.
 
 [kube-vip](https://kube-vip.io) is an open-source project that provides load
 balancing for Kubernetes clusters.
@@ -49,53 +53,14 @@ generate the manifest ([all flags](https://kube-vip.io/docs/installation/flags/)
   [Kubernetes leader election](https://kubernetes.io/blog/2016/01/simple-leader-election-with-kubernetes/)
   for ARP: only the leader may send
   [gratuitous ARP](https://wiki.wireshark.org/Gratuitous_ARP) for an address.
+- `--servicesElection` holds that election per Service instead of once for
+  all of them (see [ARP](#arp)).
 
-### Install the kube-vip cloud provider
+### The kube-vip command
 
-The [kube-vip cloud provider](https://kube-vip.io/docs/usage/cloud-provider/)
-assigns addresses to `LoadBalancer` Services from a pool, like a public cloud's
-controller does:
-
-```sh
-kubectl apply -f https://raw.githubusercontent.com/kube-vip/kube-vip-cloud-provider/main/manifest/kube-vip-cloud-controller.yaml
-```
-
-### Create the RBAC settings
-
-As a DaemonSet kube-vip runs as a regular workload and needs access to watch
-Services and other objects: a ServiceAccount, a ClusterRole and a
-ClusterRoleBinding.
-
-```sh
-kubectl apply -f https://kube-vip.io/manifests/rbac.yaml
-```
-
-### Create a global address range
-
-The cloud provider takes addresses from the `kubevip` ConfigMap in
-`kube-system`:
-
-```sh
-kubectl create configmap -n kube-system kubevip \
-  --from-literal range-global=192.168.0.33-192.168.0.62
-```
-
-### Enable strict ARP in kube-proxy
-
-If kube-proxy runs in IPVS mode, enable strict ARP so that nodes do not answer
-ARP requests for addresses they do not own (see
-[MetalLB's explanation](https://metallb.io/installation/#preparation)):
-
-```sh
-kubectl get configmap kube-proxy -n kube-system -o yaml | \
-  sed -e "s/strictARP: false/strictARP: true/" | \
-  kubectl apply -f - -n kube-system
-```
-
-## Generate the manifest
-
-The kube-vip image generates its own DaemonSet manifest. Choose the version
-from the [releases](https://github.com/kube-vip/kube-vip/releases):
+The kube-vip image generates its own manifests, so the RBAC settings and the
+DaemonSet below come from the same version. Choose it from the
+[releases](https://github.com/kube-vip/kube-vip/releases):
 
 ```sh
 export KVVERSION=v1.3.2
@@ -114,42 +79,95 @@ ctr image pull ghcr.io/kube-vip/kube-vip:$KVVERSION
 alias kube-vip="ctr run --rm --net-host ghcr.io/kube-vip/kube-vip:$KVVERSION vip /kube-vip"
 ```
 
-With Docker:
+With Docker (pull the image first, so that the pull messages do not end up in
+the generated manifests):
 
 ```sh
+docker pull ghcr.io/kube-vip/kube-vip:$KVVERSION
 alias kube-vip="docker run --rm --network host ghcr.io/kube-vip/kube-vip:$KVVERSION"
 ```
+
+On a CRI-O node there is no such one-off command; see [On CRI-O](#on-cri-o).
+
+### Install the kube-vip cloud provider
+
+The [kube-vip cloud provider](https://kube-vip.io/docs/usage/cloud-provider/)
+assigns addresses to `LoadBalancer` Services from a pool, like a public cloud's
+controller does. Its manifest is versioned separately from kube-vip; this post
+uses its latest release, [v0.0.13](https://github.com/kube-vip/kube-vip-cloud-provider/releases):
+
+```sh
+kubectl apply -f https://raw.githubusercontent.com/kube-vip/kube-vip-cloud-provider/v0.0.13/manifest/kube-vip-cloud-controller.yaml
+```
+
+### Create the RBAC settings
+
+As a DaemonSet kube-vip runs as a regular workload and needs access to watch
+Services and other objects: a ServiceAccount, a ClusterRole and a
+ClusterRoleBinding. Generate them with the same version as the DaemonSet:
+
+```sh
+kube-vip manifest rbac | kubectl apply -f -
+```
+
+### Create a global address range
+
+The cloud provider takes addresses from the `kubevip` ConfigMap in
+`kube-system`:
+
+```sh
+kubectl create configmap -n kube-system kubevip \
+  --from-literal range-global=192.168.0.33-192.168.0.62
+```
+
+### Enable strict ARP in kube-proxy
+
+If kube-proxy runs in IPVS mode, enable strict ARP so that nodes do not answer
+ARP requests for addresses they do not own (see
+[MetalLB's explanation](https://metallb.io/installation/#preparation)).
+kube-proxy reads its configuration when it starts, so restart it after the
+change:
+
+```sh
+kubectl get configmap kube-proxy -n kube-system -o yaml | \
+  sed -e "s/strictARP: false/strictARP: true/" | \
+  kubectl apply -f - -n kube-system
+kubectl rollout restart daemonset/kube-proxy -n kube-system
+```
+
+## Generate the manifest
 
 ### ARP
 
 kube-vip can send a gratuitous ARP so that every host on the network learns at
-once that the address moved to another MAC. With leader election, the elected
-instance binds the address to its default interface; Services of type
-`LoadBalancer` work the same way.
+once that the address moved to another MAC. The elected instance binds the
+address to an interface of its node and answers for it.
+
+With `--leaderElection` alone, one instance wins one election (the
+`plndr-svcs-lock` lease) and holds the addresses of all `LoadBalancer`
+Services on its node. `--servicesElection` holds an election per Service, so
+the addresses spread over the nodes. It is also what a Service with
+`externalTrafficPolicy: Local` needs: then only nodes that run a Pod of that
+Service stand for its election, while a single leader without one would get
+the traffic and drop it.
+
+kube-vip binds the address to the interface of the default route. If the
+address range lives on another interface or VLAN, name it with `--interface`
+(or `--serviceInterface` for Services only), or the ARP announcements go out
+on the wrong one.
 
 ```sh
 kube-vip manifest daemonset \
     --inCluster \
     --services \
     --arp \
-    --leaderElection
+    --leaderElection \
+    --servicesElection
 ```
 
 The output for v1.3.2:
 
 ```yaml
-Unable to find image 'ghcr.io/kube-vip/kube-vip:v1.3.2' locally
-v1.3.2: Pulling from kube-vip/kube-vip
-67d6dd538c7c: Pulling fs layer
-21ce81c7c3c0: Pulling fs layer
-44136fa355b3: Already exists
-21ce81c7c3c0: Download complete
-ce95436d5dfb: Download complete
-21ce81c7c3c0: Pull complete
-67d6dd538c7c: Download complete
-67d6dd538c7c: Pull complete
-Digest: sha256:50b25c001fe19628a932b42ec6f8ec31bb65a5e1811a723a57ceddbc5cd5aade
-Status: Downloaded newer image for ghcr.io/kube-vip/kube-vip:v1.3.2
 apiVersion: apps/v1
 kind: DaemonSet
 metadata:
@@ -188,6 +206,8 @@ spec:
           value: "true"
         - name: svc_leasename
           value: plndr-svcs-lock
+        - name: svc_election
+          value: "true"
         - name: vip_leaderelection
           value: "true"
         - name: vip_leasename
@@ -221,8 +241,14 @@ spec:
 
 With BGP every node announces the addresses. The address is bound to `lo`, so
 that no public interface carries a duplicate address. Peers are a
-comma-separated list of `address:AS:password:multihop`; the router ID is
-required.
+comma-separated list of `address:AS:password:multihop`.
+
+Each node also needs its own BGP router ID. A DaemonSet runs one manifest on
+every node, so `--bgpRouterID` would give all of them the same ID. The peers
+then see several BGP speakers with one identifier; routers handle that
+differently, from refusing sessions to keeping the routes of one speaker
+only, which defeats spreading the traffic over the nodes. Leave it out when
+generating:
 
 ```sh
 kube-vip manifest daemonset \
@@ -230,11 +256,13 @@ kube-vip manifest daemonset \
     --inCluster \
     --services \
     --bgp \
-    --bgpRouterID 192.168.0.1 \
     --bgppeers 192.168.0.10:65000::false,192.168.0.11:65000::false,192.168.0.12:65000::false
 ```
 
-The output for v1.3.2:
+and give `bgp_routerid` each node's own address from the
+[Downward API](https://kubernetes.io/docs/concepts/workloads/pods/downward-api/)
+instead. The generator writes `bgp_routerid` without a value; this is the
+output for v1.3.2 with that entry changed by hand:
 
 ```yaml
 apiVersion: apps/v1
@@ -280,7 +308,9 @@ spec:
         - name: bgp_enable
           value: "true"
         - name: bgp_routerid
-          value: 192.168.0.1
+          valueFrom:
+            fieldRef:
+              fieldPath: status.hostIP
         - name: bgp_as
           value: "65000"
         - name: bgp_peeraddress
@@ -312,6 +342,11 @@ spec:
   updateStrategy: {}
 ```
 
+`status.hostIP` is the node's primary address; the router ID must be an IPv4
+address, so on a node whose primary address is IPv6 use the environment
+variable `bgp_routerinterface` instead (for example `eth0`): kube-vip then
+takes the router ID from that interface's address.
+
 Save the output to a file and apply it:
 
 ```sh
@@ -321,18 +356,22 @@ kubectl apply -f kube-vip-ds.yaml
 ### On CRI-O
 
 `crictl` works with Pods, so `crictl run` is awkward for a one-off command.
-Run the generator as a Pod in the cluster instead and read its output:
+Run the generator as a Pod in the cluster instead and read its output; this
+works from any machine with `kubectl`:
 
 ```sh
 kubectl run kube-vip-manifest --restart=Never \
   --image=ghcr.io/kube-vip/kube-vip:v1.3.2 --command -- \
-  /kube-vip manifest daemonset --inCluster --services --arp --leaderElection
-kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/kube-vip-manifest
+  /kube-vip manifest daemonset --inCluster --services --arp --leaderElection --servicesElection
+kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/kube-vip-manifest --timeout=120s
 kubectl logs pod/kube-vip-manifest > kube-vip-ds.yaml
 kubectl delete pod kube-vip-manifest
 ```
 
-For BGP, pass the BGP flags from the section above instead.
+The `--timeout` leaves time for the first pull of the image; `kubectl wait`
+gives up after 30 seconds by default. The RBAC settings come the same way
+with `/kube-vip manifest rbac`, and for BGP pass the BGP flags from the
+section above instead (and add the router ID as shown there).
 
 ## Test it
 
