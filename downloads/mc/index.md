@@ -20,8 +20,8 @@ The links always lead to the latest release. Install on amd64
 ```sh
 curl -fLO https://github.com/aursu/mc/releases/latest/download/mc-linux-amd64
 curl -fLO https://github.com/aursu/mc/releases/latest/download/mc-linux-amd64.sha256sum
-mv mc-linux-amd64 mc
 sha256sum -c mc-linux-amd64.sha256sum
+mv mc-linux-amd64 mc
 chmod +x mc
 sudo mv mc /usr/local/bin/
 mc --version
