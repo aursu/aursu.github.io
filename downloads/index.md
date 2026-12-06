@@ -20,11 +20,11 @@ The documentation is [here](/minio/).
 
 The Operator for Kubernetes comes from the fork
 [aursu/operator](https://github.com/aursu/operator). Its releases are git tags
-(`v7.1.1-aursu.<N>`, the newest is `v7.1.1-aursu.5`), not GitHub Releases, and
+(`v7.1.1-aursu.<N>`, the newest is `v7.1.1-aursu.6`), not GitHub Releases, and
 there is no binary to download: the Helm chart `helm/operator` is installed from
 the repository at the tag, and it runs the images
-`ghcr.io/aursu/minio/operator:v7.1.1-aursu.5` and
-`ghcr.io/aursu/minio/operator-sidecar:v7.1.1-aursu.5`. The chart is not
+`ghcr.io/aursu/minio/operator:v7.1.1-aursu.6` and
+`ghcr.io/aursu/minio/operator-sidecar:v7.1.1-aursu.6`. The chart is not
 published to a Helm or OCI registry.
 
 - [Installing with Argo CD](https://github.com/aursu/operator/blob/master/fork/install.md)
