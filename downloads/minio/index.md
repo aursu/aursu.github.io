@@ -34,8 +34,8 @@ curl -fLO https://github.com/aursu/minio/releases/latest/download/minio-linux-am
 curl -fLO https://github.com/aursu/minio/releases/latest/download/minio-linux-amd64.minisig
 minisign -Vm minio-linux-amd64 -P RWTvgOld+/06Lrk1N2l2Xl/dlFuXqfNFB94zvnrREww9vLNQix3OIt16
 curl -fLO https://github.com/aursu/minio/releases/latest/download/minio-linux-amd64.sha256sum
-mv minio-linux-amd64 minio
 sha256sum -c minio-linux-amd64.sha256sum
+mv minio-linux-amd64 minio
 chmod +x minio
 sudo mv minio /usr/local/bin/
 minio --version
