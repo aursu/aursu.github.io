@@ -22,8 +22,8 @@ curl -fLO https://github.com/aursu/mc/releases/latest/download/mc-linux-amd64
 curl -fLO https://github.com/aursu/mc/releases/latest/download/mc-linux-amd64.minisig
 minisign -Vm mc-linux-amd64 -P RWTvgOld+/06Lrk1N2l2Xl/dlFuXqfNFB94zvnrREww9vLNQix3OIt16
 curl -fLO https://github.com/aursu/mc/releases/latest/download/mc-linux-amd64.sha256sum
-mv mc-linux-amd64 mc
 sha256sum -c mc-linux-amd64.sha256sum
+mv mc-linux-amd64 mc
 chmod +x mc
 sudo mv mc /usr/local/bin/
 mc --version
