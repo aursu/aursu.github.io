@@ -24,7 +24,7 @@ The first question was what it would cost to get the full console back. The stri
 
 ## The server was never touched
 
-The console is not in the server repository at all. It is a separate [Go](https://go.dev) module, `github.com/minio/console`, which carries a compiled [React](https://react.dev) bundle, and the server imports it in three files. So I compared the last release with the full console, `RELEASE.2025-04-22T22-12-26Z`, with the last community release, `RELEASE.2025-10-15T17-29-55Z` ([the full comparison](https://github.com/aursu/minio/blob/master/fork/reports/01-feasibility.md)):
+The console is not in the server repository at all. It is a separate [Go](https://go.dev) module, `github.com/minio/console`, which carries a compiled [React](https://react.dev) bundle, and the server imports it in three files. So I compared the last release with the full console, `RELEASE.2025-04-22T22-12-26Z`, with the last community release, `RELEASE.2025-10-15T17-29-55Z`. The findings are in the [feasibility report](https://github.com/aursu/minio/blob/master/fork/reports/01-feasibility.md) and in a [note on where the console ends and the server begins](https://github.com/aursu/minio/blob/master/fork/memory/console-module-boundary.md):
 
 | | April 2025, console `v1.7.6` | October 2025, stripped console |
 |---|---|---|
