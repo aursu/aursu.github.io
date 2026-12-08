@@ -1,0 +1,20 @@
+{%- comment -%}
+A page that sends a post's former URL to the post. Usage, in a page with
+layout: null and the former URL as its permalink:
+  {% include redirect.html post="2026-11-19-why-i-forked-minio" %}
+The post is looked up by its file name, so the target follows its permalink.
+{%- endcomment -%}
+{%- assign target = site.posts | where_exp: "p", "p.path contains include.post" | first -%}
+<!DOCTYPE html>
+<html lang="{{ site.lang | default: 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <title>{{ target.title | escape }}</title>
+  <link rel="canonical" href="{{ target.url | absolute_url }}">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="refresh" content="0; url={{ target.url | relative_url }}">
+</head>
+<body>
+  <p>This post has moved to <a href="{{ target.url | relative_url }}">{{ target.url | absolute_url }}</a>.</p>
+</body>
+</html>

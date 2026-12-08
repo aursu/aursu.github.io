@@ -4,6 +4,7 @@ title: "Running MinIO's Unit Tests in Docker (and Why /.dockerenv Hangs Them)"
 date: 2026-11-19 14:00:00 +0100
 series: minio-fork
 categories: minio docker testing
+permalink: /minio-fork/:year/:month/:day/:title.html
 description: >-
   The first change landed in aursu/minio was a Docker wrapper for Go unit tests.
   Running go test ./... in a container failed in two ways: root broke 7 storage
