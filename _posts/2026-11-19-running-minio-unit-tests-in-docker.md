@@ -67,4 +67,4 @@ With that script, the entire upstream Go test suite passed cleanly — all 46 pa
 
 ## Next
 
-[`PR #3`](https://github.com/aursu/minio/pull/3) was also the first pull request to run [GitHub Actions](https://github.com/features/actions) in the fork. Almost every workflow turned red — not because of a 79-line [Bash](https://www.gnu.org/software/bash/) script, but because of what breaks in CI once an upstream project is archived (including a job that saved an `HTTP 410` error page as an executable MinIO binary and still passed green).
+[`PR #3`](https://github.com/aursu/minio/pull/3) was also the first pull request with code in it to go through [GitHub Actions](https://github.com/features/actions) in the fork. Eleven of fifteen workflows turned red, and only one of them because of a 76-line [Bash](https://www.gnu.org/software/bash/) script. The rest is what breaks in CI once an upstream project is archived, including a job that saved an `HTTP 410` error page as an executable MinIO binary and then waited three hours for it to start.
