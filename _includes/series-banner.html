@@ -10,8 +10,8 @@
   {%- endfor -%}
 <aside class="series-banner" aria-label="Post series">
   <p>
-    Part <strong>{{ part_num }}</strong> of {{ series_posts.size }} in the
-    <a href="{{ series_info.url | relative_url }}">{{ series_info.title | escape }}</a> series.
+    Part <strong>{{ part_num }}</strong> of {{ series_posts.size }} in
+    <a href="{{ series_info.url | relative_url }}">{{ series_info.title | escape }}</a>.
   </p>
 </aside>
 {%- endif -%}

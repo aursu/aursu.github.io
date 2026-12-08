@@ -1,0 +1,3 @@
+Roboto and Roboto Mono fonts (latin subset, .woff2) sourced from
+@fontsource/roboto and @fontsource/roboto-mono (v5.2.5).
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).

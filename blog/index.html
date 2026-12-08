@@ -1,0 +1,189 @@
+---
+layout: default
+title: Blog
+description: >-
+  All notes and engineering posts, filterable by project or topic and sortable
+  by date or structure.
+permalink: /blog/
+---
+<section class="intro">
+  <h1>Blog</h1>
+  <p class="lead">All notes and engineering posts, filterable by project or topic and sortable by date or structure.</p>
+</section>
+
+{%- assign general_count = 0 %}
+{%- for post in site.posts %}
+  {%- unless post.series %}{% assign general_count = general_count | plus: 1 %}{% endunless %}
+{%- endfor %}
+
+<div class="blog-controls" aria-label="Filter and sort posts">
+  <div class="toolbar-row">
+    <div class="chip-row" role="group" aria-label="Filter by project">
+      <button type="button" class="filter-chip ripple-host selected" data-filter="all">{% include icon.html name="check" %}<span>All ({{ site.posts.size }})</span></button>
+      <button type="button" class="filter-chip ripple-host" data-filter="general">{% include icon.html name="check" %}<span>General ({{ general_count }})</span></button>
+      {%- for s in site.data.series %}
+        {%- assign s_key = s[0] %}
+        {%- assign s_info = s[1] %}
+        {%- assign s_posts = site.posts | where: "series", s_key %}
+        {%- if s_posts.size > 0 %}
+      <button type="button" class="filter-chip ripple-host" data-filter="{{ s_key | escape }}">{% include icon.html name="check" %}<span>{{ s_info.title | escape }} ({{ s_posts.size }})</span></button>
+        {%- endif %}
+      {%- endfor %}
+    </div>
+    <div class="search-wrap">
+      {% include icon.html name="search" %}
+      <input id="blog-search" class="search-input" type="search" placeholder="Filter posts…" aria-label="Filter posts">
+    </div>
+  </div>
+
+  <div class="toolbar-row">
+    <span class="toolbar-label">Sort</span>
+    <div class="segmented" role="group" aria-label="Sort posts">
+      <button type="button" class="ripple-host selected" data-sort="newest">{% include icon.html name="check" %}<span>Newest</span></button>
+      <button type="button" class="ripple-host" data-sort="oldest">{% include icon.html name="check" %}<span>Oldest</span></button>
+      <button type="button" class="ripple-host" data-sort="project">{% include icon.html name="check" %}<span>By project</span></button>
+      <button type="button" class="ripple-host" data-sort="topic">{% include icon.html name="check" %}<span>By topic</span></button>
+    </div>
+  </div>
+</div>
+
+<div id="blog-results">
+  <ul id="blog-feed" class="feed">
+    {%- for post in site.posts %}
+      {%- assign series_key = post.series | default: "general" %}
+      {%- if post.series and site.data.series[post.series] %}
+        {%- assign series_label = site.data.series[post.series].title %}
+      {%- else %}
+        {%- assign series_label = "General" %}
+      {%- endif %}
+      {%- assign primary_topic = post.categories | first | default: "general" %}
+    <li class="feed-item"
+        data-ts="{{ post.date | date: '%s' }}"
+        data-project="{{ series_key | escape }}"
+        data-project-label="{{ series_label | escape }}"
+        data-topic="{{ primary_topic | escape }}"
+        data-search="{{ post.title | downcase | escape }} {{ post.description | default: post.excerpt | strip_html | downcase | escape }} {{ post.categories | join: ' ' | downcase | escape }}">
+      <div class="feed-meta">
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
+        {%- if post.series and site.data.series[post.series] %}
+        <span class="chip tonal">{{ series_label | escape }}</span>
+        {%- endif %}
+        {%- for c in post.categories %}
+        <span class="chip outlined">{{ c | escape }}</span>
+        {%- endfor %}
+      </div>
+      <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+      <p>{{ post.description | default: post.excerpt | strip_html | truncatewords: 40 }}</p>
+    </li>
+    {%- endfor %}
+  </ul>
+</div>
+
+<script>
+  (function () {
+    var container = document.getElementById('blog-results');
+    var baseFeed = document.getElementById('blog-feed');
+    if (!container || !baseFeed) return;
+
+    var allItems = Array.prototype.slice.call(baseFeed.children);
+    var filterBtns = document.querySelectorAll('[data-filter]');
+    var sortBtns = document.querySelectorAll('[data-sort]');
+    var searchInput = document.getElementById('blog-search');
+
+    var activeFilter = 'all';
+    var activeSort = 'newest';
+    var activeQuery = '';
+
+    function render() {
+      var matched = allItems.filter(function (el) {
+        if (activeFilter !== 'all' && el.getAttribute('data-project') !== activeFilter) return false;
+        if (activeQuery && el.getAttribute('data-search').indexOf(activeQuery) === -1) return false;
+        return true;
+      });
+
+      container.innerHTML = '';
+      if (!matched.length) {
+        var empty = document.createElement('p');
+        empty.className = 'note';
+        empty.textContent = 'No posts match your filter.';
+        container.appendChild(empty);
+        return;
+      }
+
+      if (activeSort === 'newest' || activeSort === 'oldest') {
+        var ul = document.createElement('ul');
+        ul.className = 'feed';
+        matched.slice().sort(function (a, b) {
+          var ta = Number(a.getAttribute('data-ts')) || 0;
+          var tb = Number(b.getAttribute('data-ts')) || 0;
+          return activeSort === 'oldest' ? ta - tb : tb - ta;
+        }).forEach(function (el) { ul.appendChild(el); });
+        container.appendChild(ul);
+        return;
+      }
+
+      var groups = {};
+      var groupOrder = [];
+      var attr = activeSort === 'project' ? 'data-project-label' : 'data-topic';
+      matched.forEach(function (el) {
+        var key = el.getAttribute(attr) || 'General';
+        if (!groups[key]) {
+          groups[key] = [];
+          groupOrder.push(key);
+        }
+        groups[key].push(el);
+      });
+
+      if (activeSort === 'topic') {
+        groupOrder.sort(function (a, b) { return a.localeCompare(b); });
+      }
+
+      groupOrder.forEach(function (key) {
+        var heading = document.createElement('h2');
+        heading.className = 'group-heading';
+        heading.innerHTML = '';
+        var label = document.createElement('span');
+        label.textContent = key;
+        var count = document.createElement('span');
+        count.className = 'chip';
+        count.textContent = String(groups[key].length);
+        heading.appendChild(label);
+        heading.appendChild(count);
+        container.appendChild(heading);
+
+        var ul = document.createElement('ul');
+        ul.className = 'feed';
+        var items = groups[key].slice().sort(function (a, b) {
+          var ta = Number(a.getAttribute('data-ts')) || 0;
+          var tb = Number(b.getAttribute('data-ts')) || 0;
+          return activeSort === 'project' ? ta - tb : tb - ta;
+        });
+        items.forEach(function (el) { ul.appendChild(el); });
+        container.appendChild(ul);
+      });
+    }
+
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeFilter = btn.getAttribute('data-filter');
+        filterBtns.forEach(function (b) { b.classList.toggle('selected', b === btn); });
+        render();
+      });
+    });
+
+    sortBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activeSort = btn.getAttribute('data-sort');
+        sortBtns.forEach(function (b) { b.classList.toggle('selected', b === btn); });
+        render();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        activeQuery = searchInput.value.trim().toLowerCase();
+        render();
+      });
+    }
+  })();
+</script>
