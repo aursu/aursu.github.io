@@ -82,7 +82,7 @@ p, ul, ol, pre, table, blockquote { margin: 0 0 1.1rem; }
 .projects h2, .posts h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--fg-muted); margin: 0 0 1rem; }
 .projects { margin-bottom: 3rem; }
 
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; }
 .card {
   display: flex; flex-direction: column; gap: 0.35rem;
   padding: 1.1rem 1.2rem; border: 1px solid var(--border); border-radius: var(--radius);
@@ -123,6 +123,31 @@ p, ul, ol, pre, table, blockquote { margin: 0 0 1.1rem; }
 .post-nav a { text-decoration: none; display: flex; flex-direction: column; }
 .post-nav span { font-size: 0.8rem; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.06em; }
 .post-nav .next { text-align: right; grid-column: 2; }
+.series-nav .series-all { grid-column: 1 / -1; font-size: 0.92rem; color: var(--fg-muted); margin-top: 0.25rem; }
+.series-nav .series-all:hover { color: var(--accent); }
+
+.series-banner {
+  max-width: var(--measure);
+  margin: 0 0 1.75rem;
+  padding: 0.65rem 1rem;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.94rem;
+}
+.series-banner p { margin: 0; }
+
+.series-list { list-style: none; padding: 0; margin: 1.5rem 0 0; }
+.series-list li { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1rem; padding: 1.1rem 0; border-top: 1px solid var(--border); }
+.series-list .series-part { color: var(--accent); font-weight: 600; font-size: 0.9rem; padding-top: 0.15rem; }
+.series-list .post-link { font-weight: 600; font-size: 1.08rem; text-decoration: none; }
+.series-list .series-date { color: var(--fg-muted); font-size: 0.88rem; margin-left: 0.5rem; white-space: nowrap; }
+.series-list p { margin: 0.3rem 0 0; color: var(--fg-muted); font-size: 0.96rem; }
+
+@media (max-width: 600px) {
+  .series-list li { grid-template-columns: 1fr; gap: 0.25rem; }
+  .series-list .series-date { display: block; margin-left: 0; }
+}
 
 .not-found { text-align: center; padding: 3rem 0; }
 .not-found h1 { font-size: 4rem; margin-bottom: 1rem; }

@@ -1,0 +1,17 @@
+{%- assign series_info = site.data.series[page.series] -%}
+{%- if series_info -%}
+  {%- assign series_posts = site.posts | where: "series", page.series | reverse -%}
+  {%- assign part_num = 0 -%}
+  {%- for p in series_posts -%}
+    {%- if p.url == page.url -%}
+      {%- assign part_num = forloop.index -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
+<aside class="series-banner" aria-label="Post series">
+  <p>
+    Part <strong>{{ part_num }}</strong> of {{ series_posts.size }} in the
+    <a href="{{ series_info.url | relative_url }}">{{ series_info.title | escape }}</a> series.
+  </p>
+</aside>
+{%- endif -%}

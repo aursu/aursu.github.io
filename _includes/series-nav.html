@@ -1,0 +1,28 @@
+{%- assign series_info = site.data.series[page.series] -%}
+{%- assign series_posts = site.posts | where: "series", page.series | reverse -%}
+{%- assign prev_post = nil -%}
+{%- assign next_post = nil -%}
+{%- for p in series_posts -%}
+  {%- if p.url == page.url -%}
+    {%- assign prev_idx = forloop.index0 | minus: 1 -%}
+    {%- assign next_idx = forloop.index0 | plus: 1 -%}
+    {%- if prev_idx >= 0 -%}
+      {%- assign prev_post = series_posts[prev_idx] -%}
+    {%- endif -%}
+    {%- if next_idx < series_posts.size -%}
+      {%- assign next_post = series_posts[next_idx] -%}
+    {%- endif -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+<nav class="post-nav series-nav" aria-label="Series navigation">
+  {%- if prev_post %}
+  <a class="prev" href="{{ prev_post.url | relative_url }}"><span>Previous in series</span>{{ prev_post.title | escape }}</a>
+  {%- endif %}
+  {%- if next_post %}
+  <a class="next" href="{{ next_post.url | relative_url }}"><span>Next in series</span>{{ next_post.title | escape }}</a>
+  {%- endif %}
+  {%- if series_info %}
+  <a class="series-all" href="{{ series_info.url | relative_url }}">All parts of {{ series_info.title | escape }} &rarr;</a>
+  {%- endif %}
+</nav>

@@ -22,6 +22,10 @@ title: Notebook
       <strong>Source</strong>
       <span>The server, <code>mc</code>, the console and the documentation on GitHub.</span>
     </a>
+    <a class="card" href="{{ '/series/minio-fork/' | relative_url }}">
+      <strong>Engineering log</strong>
+      <span>Chronological series on restoring the console, security fixes, and operating the fork.</span>
+    </a>
   </div>
 </section>
 
@@ -33,6 +37,9 @@ title: Notebook
       <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
       <div>
         <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+        {%- if post.series and site.data.series[post.series] %}
+        <span class="tag">{{ site.data.series[post.series].title | escape }}</span>
+        {%- endif %}
         <p>{{ post.description | default: post.excerpt | strip_html | truncatewords: 40 }}</p>
       </div>
     </li>
