@@ -10,8 +10,9 @@
   <script>
     (function () {
       try {
+        var isMobile = window.matchMedia('(max-width: 960px)').matches;
         var saved = localStorage.getItem('notebook-drawer');
-        if (saved === 'collapsed' || (saved === null && window.matchMedia('(max-width: 960px)').matches)) {
+        if (isMobile || saved === 'collapsed') {
           document.documentElement.classList.add('drawer-collapsed');
         }
       } catch (e) {}
@@ -79,7 +80,20 @@
 
       function toggle() {
         var collapsed = root.classList.toggle('drawer-collapsed');
-        try { localStorage.setItem('notebook-drawer', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+        if (!mobileMQ.matches) {
+          try { localStorage.setItem('notebook-drawer', collapsed ? 'collapsed' : 'open'); } catch (e) {}
+        }
+        syncUI();
+      }
+
+      function onBreakpointChange() {
+        if (mobileMQ.matches) {
+          root.classList.add('drawer-collapsed');
+        } else {
+          var saved = null;
+          try { saved = localStorage.getItem('notebook-drawer'); } catch (e) {}
+          root.classList.toggle('drawer-collapsed', saved === 'collapsed');
+        }
         syncUI();
       }
 
@@ -88,7 +102,7 @@
         root.classList.add('drawer-collapsed');
         syncUI();
       });
-      if (mobileMQ.addEventListener) mobileMQ.addEventListener('change', syncUI);
+      if (mobileMQ.addEventListener) mobileMQ.addEventListener('change', onBreakpointChange);
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && mobileMQ.matches && !root.classList.contains('drawer-collapsed')) {
           root.classList.add('drawer-collapsed');
@@ -100,7 +114,8 @@
       // Lightweight Material Design 3 click ripple (respects prefers-reduced-motion)
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.addEventListener('pointerdown', function (e) {
-          var host = e.target.closest('.ripple-host');
+          if (e.button !== 0) return;
+          var host = e.target && e.target.closest ? e.target.closest('.ripple-host') : null;
           if (!host) return;
           var rect = host.getBoundingClientRect();
           var wave = document.createElement('span');

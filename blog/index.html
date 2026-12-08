@@ -19,14 +19,14 @@ permalink: /blog/
 <div class="blog-controls" aria-label="Filter and sort posts">
   <div class="toolbar-row">
     <div class="chip-row" role="group" aria-label="Filter by project">
-      <button type="button" class="filter-chip ripple-host selected" data-filter="all">{% include icon.html name="check" %}<span>All ({{ site.posts.size }})</span></button>
-      <button type="button" class="filter-chip ripple-host" data-filter="general">{% include icon.html name="check" %}<span>General ({{ general_count }})</span></button>
+      <button type="button" class="filter-chip ripple-host selected" data-filter="all" aria-pressed="true">{% include icon.html name="check" %}<span>All ({{ site.posts.size }})</span></button>
+      <button type="button" class="filter-chip ripple-host" data-filter="general" aria-pressed="false">{% include icon.html name="check" %}<span>General ({{ general_count }})</span></button>
       {%- for s in site.data.series %}
         {%- assign s_key = s[0] %}
         {%- assign s_info = s[1] %}
         {%- assign s_posts = site.posts | where: "series", s_key %}
         {%- if s_posts.size > 0 %}
-      <button type="button" class="filter-chip ripple-host" data-filter="{{ s_key | escape }}">{% include icon.html name="check" %}<span>{{ s_info.title | escape }} ({{ s_posts.size }})</span></button>
+      <button type="button" class="filter-chip ripple-host" data-filter="{{ s_key | escape }}" aria-pressed="false">{% include icon.html name="check" %}<span>{{ s_info.title | escape }} ({{ s_posts.size }})</span></button>
         {%- endif %}
       {%- endfor %}
     </div>
@@ -39,10 +39,10 @@ permalink: /blog/
   <div class="toolbar-row">
     <span class="toolbar-label">Sort</span>
     <div class="segmented" role="group" aria-label="Sort posts">
-      <button type="button" class="ripple-host selected" data-sort="newest">{% include icon.html name="check" %}<span>Newest</span></button>
-      <button type="button" class="ripple-host" data-sort="oldest">{% include icon.html name="check" %}<span>Oldest</span></button>
-      <button type="button" class="ripple-host" data-sort="project">{% include icon.html name="check" %}<span>By project</span></button>
-      <button type="button" class="ripple-host" data-sort="topic">{% include icon.html name="check" %}<span>By topic</span></button>
+      <button type="button" class="ripple-host selected" data-sort="newest" aria-pressed="true">{% include icon.html name="check" %}<span>Newest</span></button>
+      <button type="button" class="ripple-host" data-sort="oldest" aria-pressed="false">{% include icon.html name="check" %}<span>Oldest</span></button>
+      <button type="button" class="ripple-host" data-sort="project" aria-pressed="false">{% include icon.html name="check" %}<span>By project</span></button>
+      <button type="button" class="ripple-host" data-sort="topic" aria-pressed="false">{% include icon.html name="check" %}<span>By topic</span></button>
     </div>
   </div>
 </div>
@@ -122,7 +122,7 @@ permalink: /blog/
         return;
       }
 
-      var groups = {};
+      var groups = Object.create(null);
       var groupOrder = [];
       var attr = activeSort === 'project' ? 'data-project-label' : 'data-topic';
       matched.forEach(function (el) {
@@ -166,7 +166,11 @@ permalink: /blog/
     filterBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         activeFilter = btn.getAttribute('data-filter');
-        filterBtns.forEach(function (b) { b.classList.toggle('selected', b === btn); });
+        filterBtns.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle('selected', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
         render();
       });
     });
@@ -174,7 +178,11 @@ permalink: /blog/
     sortBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         activeSort = btn.getAttribute('data-sort');
-        sortBtns.forEach(function (b) { b.classList.toggle('selected', b === btn); });
+        sortBtns.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle('selected', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
         render();
       });
     });

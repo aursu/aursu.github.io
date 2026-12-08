@@ -33,8 +33,8 @@ permalink: /minio-fork/
   <div class="section-toolbar">
     <h2 id="devlog-title">Development log</h2>
     <div class="segmented" role="group" aria-label="Sort posts">
-      <button type="button" class="ripple-host selected" data-order="newest">{% include icon.html name="check" %}<span>Newest first</span></button>
-      <button type="button" class="ripple-host" data-order="oldest">{% include icon.html name="check" %}<span>Oldest first</span></button>
+      <button type="button" class="ripple-host selected" data-order="newest" aria-pressed="true">{% include icon.html name="check" %}<span>Newest first</span></button>
+      <button type="button" class="ripple-host" data-order="oldest" aria-pressed="false">{% include icon.html name="check" %}<span>Oldest first</span></button>
     </div>
   </div>
   {%- assign minio_posts = site.posts | where: "series", "minio-fork" %}
@@ -61,7 +61,11 @@ permalink: /minio-fork/
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var order = btn.getAttribute('data-order');
-        buttons.forEach(function (b) { b.classList.toggle('selected', b === btn); });
+        buttons.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle('selected', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
         var sorted = items.slice().sort(function (a, b) {
           var ta = Number(a.getAttribute('data-ts')) || 0;
           var tb = Number(b.getAttribute('data-ts')) || 0;
