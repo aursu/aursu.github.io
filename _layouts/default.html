@@ -16,7 +16,7 @@
         {%- for item in site.data.navigation %}
           {%- assign current = false %}
           {%- if item.url == '/' %}
-            {%- if page.url == '/' or page.layout == 'post' %}{% assign current = true %}{% endif %}
+            {%- if page.url == '/' or page.layout == 'post' or page.url contains '/series/' %}{% assign current = true %}{% endif %}
           {%- elsif page.url contains item.url %}
             {%- assign current = true %}
           {%- endif %}

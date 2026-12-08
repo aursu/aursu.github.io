@@ -1,0 +1,7 @@
+minio-fork:
+  title: Maintaining a MinIO Fork
+  url: /series/minio-fork/
+  description: >-
+    A chronological engineering log of maintaining the aursu/minio fork —
+    restoring the full web console, closing CVEs, hardening protocols, and
+    operating MinIO on Kubernetes.

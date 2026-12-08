@@ -15,10 +15,17 @@ layout: default
     </p>
   </header>
 
+  {%- if page.series %}
+  {% include series-banner.html %}
+  {%- endif %}
+
   <div class="prose">
     {{ content }}
   </div>
 
+  {%- if page.series %}
+  {% include series-nav.html %}
+  {%- else %}
   <nav class="post-nav" aria-label="More posts">
     {%- if page.previous %}
     <a class="prev" href="{{ page.previous.url | relative_url }}"><span>Older</span>{{ page.previous.title | escape }}</a>
@@ -27,4 +34,5 @@ layout: default
     <a class="next" href="{{ page.next.url | relative_url }}"><span>Newer</span>{{ page.next.title | escape }}</a>
     {%- endif %}
   </nav>
+  {%- endif %}
 </article>
