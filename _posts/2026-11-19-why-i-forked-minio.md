@@ -4,6 +4,7 @@ title: "Why I Forked MinIO (and Why the Full Console Still Compiled)"
 date: 2026-11-19 10:00:00 +0100
 series: minio-fork
 categories: minio infrastructure engineering
+permalink: /minio-fork/:year/:month/:day/:title.html
 description: >-
   MinIO archived its community repositories, stripped the web console, pulled
   public container images, and stopped shipping security fixes outside AIStor.
@@ -11,50 +12,49 @@ description: >-
   baseline on Day 1.
 ---
 
-Between spring 2025 and autumn 2026, running community [MinIO](https://github.com/minio/minio) became untenable for three reasons:
+In spring 2025 the web console built into [MinIO](https://github.com/minio/minio) shrank to an object browser. User and policy management, bucket settings, monitoring, server configuration and SSO login all left the UI. By autumn 2026 the rest had followed:
 
-1. **The web console was stripped down.** Between `RELEASE.2025-04-22T22-12-26Z` and `RELEASE.2025-10-15T17-29-55Z`, the embedded console dropped from `v1.7.6` to a minimal `v2.0.x` ("object-browser"). Account and policy management, bucket administration, monitoring, server configuration, and OIDC/SSO login were all removed from the UI.
-2. **Public distribution channels shut down.** Pulling `minio/minio` or `minio/mc` from [Docker Hub](https://hub.docker.com) returned `404`; [Quay](https://quay.io) stopped serving them; `dl.min.io` answered community downloads with `HTTP 410 Gone` (*"These files are no longer served from this site"*).
-3. **Security fixes moved to AIStor only.** Seven server CVEs disclosed after October 2025 — including two critical ones (`CVE-2026-33322` OIDC JWT algorithm confusion and `CVE-2026-33419` LDAP authentication hardening) — were fixed only in closed-source AIStor, while `minio/minio` and `minio/mc` were archived.
+- the `minio/minio` and `minio/mc` images were gone from [Docker Hub](https://hub.docker.com) and [Quay](https://quay.io);
+- `dl.min.io` answered every community download with `410 Gone`: *"These files are no longer served from this site"*;
+- the repositories were archived, and seven published server vulnerabilities, two of them critical, were fixed only in the closed-source AIStor.
 
-On **November 19, 2026**, I started maintaining my own open-source fork under [`github.com/aursu/minio`](https://github.com/aursu/minio) and its companion repositories ([`console`](https://github.com/aursu/console), [`mds`](https://github.com/aursu/mds), [`mc`](https://github.com/aursu/mc), [`operator`](https://github.com/aursu/operator), and [`docs`](https://github.com/aursu/docs)).
+On November 19, 2026 I forked it: [`aursu/minio`](https://github.com/aursu/minio), with the [`console`](https://github.com/aursu/console) and its UI library [`mds`](https://github.com/aursu/mds). [`mc`](https://github.com/aursu/mc), the Kubernetes [`operator`](https://github.com/aursu/operator) and the [`docs`](https://github.com/aursu/docs) followed within weeks.
 
-Before changing any [Go](https://go.dev) code, I needed to know if bringing back the full console meant fighting a 400-file merge conflict.
+The first question was what it would cost to get the full console back. The stripped console had lost hundreds of files. If the server had been cut to match, restoring the UI would mean porting all of them forward.
 
----
+## The server was never touched
 
-## The console was stripped outside the server
+The console is not in the server repository at all. It is a separate [Go](https://go.dev) module, `github.com/minio/console`, which carries a compiled [React](https://react.dev) bundle, and the server imports it in three files. So I compared the last release with the full console, `RELEASE.2025-04-22T22-12-26Z`, with the last community release, `RELEASE.2025-10-15T17-29-55Z` ([the full comparison](https://github.com/aursu/minio/blob/master/fork/reports/01-feasibility.md)):
 
-My first check was how much of the console removal had touched the MinIO server itself ([`fork/reports/01-feasibility.md`](https://github.com/aursu/minio/blob/master/fork/reports/01-feasibility.md)). The answer: none of it.
-
-MinIO's web UI does not live in the server repository. It is a separate Go module — `github.com/minio/console` — that embeds a compiled [React](https://react.dev) bundle and is wired into the server in three files (`cmd/api-router.go`, `cmd/common-main.go`, `cmd/globals.go`).
-
-Comparing `RELEASE.2025-04-22T22-12-26Z` (the last full-console server) with `RELEASE.2025-10-15T17-29-55Z` (the last community release before archiving):
-
-| Dimension | `RELEASE.2025-04-22` (`console v1.7.6`) | `RELEASE.2025-10-15` (`console v2.0.4`) |
+| | April 2025, console `v1.7.6` | October 2025, stripped console |
 |---|---|---|
 | Console Go files | 795 | 231 |
 | Console UI source files | 337 | 129 |
-| Server import set & call sites | Identical | Identical |
-| Admin / S3 / STS routes removed | None | None |
-| `madmin-go/v3` version | `v3.0.109` | `v3.0.109` |
+| Server imports and call sites | identical | identical |
+| Admin, S3, STS routes removed | none | none |
+| [`madmin-go`](https://github.com/minio/madmin-go) admin client | `v3.0.109` | `v3.0.109` |
 
-Even `buildOpenIDConsoleConfig()` in `cmd/common-main.go` was still there, building OIDC provider configs that the minimal console ignored.
+Nothing on the server side had been removed. The server even still builds the OIDC provider configuration for the console, in `buildOpenIDConsoleConfig()`; the stripped console just ignores it.
 
-Swapping `github.com/minio/console` back to `v1.7.6` in a scratch copy of upstream `master` ([`7aac2a2c5`](https://github.com/aursu/minio/commit/7aac2a2c5b7c882e68c1ce017d8256be2feea27f)) compiled with zero server code changes within 3 minutes.
+That suggested an experiment on a copy of upstream `master` ([`7aac2a2c5`](https://github.com/aursu/minio/commit/7aac2a2c5b7c882e68c1ce017d8256be2feea27f)):
 
-That made the plan much simpler. Instead of porting ~420 deleted files forward into `v2.0.4`, I could start from the complete `v1.7.6` console and carry forward only the small set of post-`v1.7.6` bug fixes and dependency bumps. Meanwhile, every server fix shipped between April and October 2025 (OIDC, STS, LDAP) stayed in place.
+```sh
+go get github.com/minio/console@v1.7.6
+go mod tidy
+```
 
----
+It compiled, with no change to the server code.
 
-## The baseline
+So the plan ran the other way round. Instead of porting the deleted files forward, I could start from the complete `v1.7.6` console and carry over the few fixes and dependency bumps made after it. Everything the server gained between April and October, fixes to OIDC, STS and LDAP among them, stays.
 
-Before changing any code, I scanned the untouched upstream tree ([`7aac2a2c5`](https://github.com/aursu/minio/commit/7aac2a2c5b7c882e68c1ce017d8256be2feea27f)) to see what I was starting from ([`fork/reports/03-baseline.md`](https://github.com/aursu/minio/blob/master/fork/reports/03-baseline.md)):
+## What I was starting from
 
-- **Go dependencies ([`govulncheck`](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) under [Go 1.24.13](https://go.dev/doc/devel/release#go1.24.0)):** 71 reachable vulnerabilities across the standard library (~33) and 9 modules (`x/crypto`, `amqp091-go`, `x/net`, `prometheus`, `grpc`, `otel`, `x/text`, `go-jose`, `paho.mqtt`, `klauspost/compress`). Downgrading the console back to `v1.7.6` added zero new reachable Go findings.
-- **Server CVEs:** 7 open advisories (`CVE-2026-33322`, `CVE-2026-33419`, `CVE-2026-40344`, `CVE-2026-41145`, `CVE-2026-34204`, `CVE-2026-39414`, `CVE-2026-42600`) with no upstream community patches. Each one needed its own fix and tests, written from scratch without using or reverse-engineering AIStor.
-- **Console UI ([`yarn npm audit`](https://yarnpkg.com/cli/npm/audit) on `v1.7.6`):** 278 advisories in the lockfile (99 in the production tree, including 4 critical and 39 high, pinned to [Node.js](https://nodejs.org) 18 and [Yarn](https://yarnpkg.com) 4.4.0).
+Forking also means owning what upstream left unfixed. Before changing anything, I measured that on the untouched tree:
 
-I also mirrored the reference test images into `ghcr.io/aursu/minio/*` while they could still be pulled and verified: [Dex](https://dexidp.io) (`dex:latest`) and [OpenLDAP](https://www.openldap.org) (`openldap:latest`), needed by IAM/SSO integration tests, plus copies of the last official community `minio` (`RELEASE.2025-03-12T18-04-18Z`, embedding `console v1.7.6`) and `mc` (`RELEASE.2025-08-13T08-35-41Z`). I pushed all 523 upstream release tags to `aursu/minio` as well, so historical commits stayed addressable by tag.
+- **Seven open server CVEs.** No community patch exists for any of them, and AIStor was off limits: its licence forbids reverse engineering, and I did not use it. Five I later closed with public fixes from another community fork, [`relvo-labs/granary`](https://github.com/relvo-labs/granary). The other two, in LDAP login and in a storage RPC, I fixed in my own code.
+- **71 reachable vulnerabilities in Go dependencies**, according to [`govulncheck`](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck). Every one already had a fixed release: a newer Go toolchain and dependency bumps would clear them. Putting the old console back added none.
+- **A noisy npm audit.** [`yarn npm audit`](https://yarnpkg.com/cli/npm/audit) found 278 advisories in the console's lockfile, 99 of them "in production". Most of those are build tooling that the project lists as a runtime dependency. Four packages actually reach the browser.
 
-Next, I needed a reliable way to run MinIO's unit tests in [Docker](https://www.docker.com) against that untouched baseline — which turned out to have two traps of its own.
+The numbers behind each line, CVE by CVE and module by module, are in the [baseline report](https://github.com/aursu/minio/blob/master/fork/reports/03-baseline.md).
+
+Next, I needed MinIO's unit tests to run in [Docker](https://www.docker.com) against that untouched baseline, and that had two traps of its own.
