@@ -17,12 +17,12 @@
 {%- endfor -%}
 <nav class="post-nav series-nav" aria-label="Series navigation">
   {%- if prev_post %}
-  <a class="prev" href="{{ prev_post.url | relative_url }}"><span>Previous in series</span>{{ prev_post.title | escape }}</a>
+  <a class="prev" href="{{ prev_post.url | relative_url }}"><span>Previous</span>{{ prev_post.title | escape }}</a>
   {%- endif %}
   {%- if next_post %}
-  <a class="next" href="{{ next_post.url | relative_url }}"><span>Next in series</span>{{ next_post.title | escape }}</a>
+  <a class="next" href="{{ next_post.url | relative_url }}"><span>Next</span>{{ next_post.title | escape }}</a>
   {%- endif %}
   {%- if series_info %}
-  <a class="series-all" href="{{ series_info.url | relative_url }}">All parts of {{ series_info.title | escape }} &rarr;</a>
+  <a class="series-all" href="{{ series_info.url | relative_url }}">All posts in {{ series_info.title | escape }} &rarr;</a>
   {%- endif %}
 </nav>

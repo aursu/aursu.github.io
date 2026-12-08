@@ -1,0 +1,74 @@
+---
+layout: default
+title: MinIO Fork
+description: >-
+  Open-source continuation of community MinIO: restored full web console,
+  security fixes, signed Linux binaries, and the Kubernetes Operator.
+permalink: /minio-fork/
+---
+<section class="intro">
+  <h1>MinIO Fork</h1>
+  <p class="lead">Open-source continuation of community MinIO: restored full web console, security fixes, signed Linux binaries, and the Kubernetes Operator.</p>
+</section>
+
+<section class="projects" aria-labelledby="resources-title">
+  <h2 id="resources-title">Resources</h2>
+  <div class="cards cards-3">
+    <a class="card ripple-host" href="{{ '/minio/' | relative_url }}">
+      <strong class="card-title">{% include icon.html name="book" %}<span>Documentation</span></strong>
+      <span>Install, operate and use the <code>aursu/minio</code> object store.</span>
+    </a>
+    <a class="card ripple-host" href="{{ '/downloads/' | relative_url }}">
+      <strong class="card-title">{% include icon.html name="download" %}<span>Downloads</span></strong>
+      <span><code>minio</code> and <code>mc</code> for Linux amd64 and arm64, container images.</span>
+    </a>
+    <a class="card ripple-host" href="https://github.com/aursu/minio">
+      <strong class="card-title">{% include icon.html name="code" %}<span>Source</span></strong>
+      <span>The server, <code>mc</code>, the console, the Operator, and the documentation on GitHub.</span>
+    </a>
+  </div>
+</section>
+
+<section class="posts" aria-labelledby="devlog-title">
+  <div class="section-toolbar">
+    <h2 id="devlog-title">Development log</h2>
+    <div class="segmented" role="group" aria-label="Sort posts">
+      <button type="button" class="ripple-host selected" data-order="newest">{% include icon.html name="check" %}<span>Newest first</span></button>
+      <button type="button" class="ripple-host" data-order="oldest">{% include icon.html name="check" %}<span>Oldest first</span></button>
+    </div>
+  </div>
+  {%- assign minio_posts = site.posts | where: "series", "minio-fork" %}
+  <ul id="minio-feed" class="feed">
+    {%- for post in minio_posts %}
+    <li class="feed-item" data-ts="{{ post.date | date: '%s' }}">
+      <div class="feed-meta">
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
+      </div>
+      <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+      <p>{{ post.description | default: post.excerpt | strip_html | truncatewords: 40 }}</p>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+
+<script>
+  (function () {
+    var list = document.getElementById('minio-feed');
+    var buttons = document.querySelectorAll('[data-order]');
+    if (!list || !buttons.length) return;
+    var items = Array.prototype.slice.call(list.children);
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var order = btn.getAttribute('data-order');
+        buttons.forEach(function (b) { b.classList.toggle('selected', b === btn); });
+        var sorted = items.slice().sort(function (a, b) {
+          var ta = Number(a.getAttribute('data-ts')) || 0;
+          var tb = Number(b.getAttribute('data-ts')) || 0;
+          return order === 'oldest' ? ta - tb : tb - ta;
+        });
+        sorted.forEach(function (el) { list.appendChild(el); });
+      });
+    });
+  })();
+</script>

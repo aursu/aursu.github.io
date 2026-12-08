@@ -1,0 +1,19 @@
+- id: minio-fork
+  title: MinIO Fork
+  url: /minio-fork/
+  series: minio-fork
+  icon: storage
+  description: >-
+    Documentation, Linux binaries, container images, source repositories, and
+    the development log for <code>aursu/minio</code>.
+  links:
+    - title: Documentation
+      url: /minio/
+      icon: book
+    - title: Downloads
+      url: /downloads/
+      icon: download
+    - title: Source (GitHub)
+      url: https://github.com/aursu/minio
+      icon: code
+      external: true

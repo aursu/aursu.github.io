@@ -1,8 +1,4 @@
 - title: Blog
-  url: /
-- title: MinIO docs
-  url: /minio/
-- title: Downloads
-  url: /downloads/
+  url: /blog/
 - title: About
   url: /about/

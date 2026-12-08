@@ -3,45 +3,39 @@ layout: default
 title: Notebook
 ---
 <section class="intro">
-  <h1>{{ site.title }}</h1>
-  <p class="lead">{{ site.description }}</p>
+  <h1>{{ site.title | escape }}</h1>
+  <p class="lead">Notes on infrastructure, packaging, Kubernetes, and open-source maintenance.</p>
 </section>
 
-<section class="projects" aria-labelledby="projects-title">
-  <h2 id="projects-title">MinIO fork</h2>
-  <div class="cards">
-    <a class="card" href="{{ '/minio/' | relative_url }}">
-      <strong>Documentation</strong>
-      <span>Install, operate and use the <code>aursu/minio</code> object store.</span>
+<section class="projects" aria-labelledby="sections-title">
+  <h2 id="sections-title">Sections</h2>
+  <div class="cards cards-2">
+    <a class="card ripple-host" href="{{ '/blog/' | relative_url }}">
+      <strong class="card-title">{% include icon.html name="article" %}<span>Blog</span></strong>
+      <span>All articles across infrastructure, Kubernetes, packaging, and project devlogs — filterable by project or topic.</span>
     </a>
-    <a class="card" href="{{ '/downloads/' | relative_url }}">
-      <strong>Downloads</strong>
-      <span><code>minio</code> and <code>mc</code> for Linux amd64 and arm64, container images.</span>
+    {%- for proj in site.data.projects %}
+    <a class="card ripple-host" href="{{ proj.url | relative_url }}">
+      <strong class="card-title">{%- if proj.icon %}{% include icon.html name=proj.icon %}{% endif -%}<span>{{ proj.title | escape }}</span></strong>
+      <span>{{ proj.description }}</span>
     </a>
-    <a class="card" href="https://github.com/aursu/minio">
-      <strong>Source</strong>
-      <span>The server, <code>mc</code>, the console and the documentation on GitHub.</span>
-    </a>
-    <a class="card" href="{{ '/series/minio-fork/' | relative_url }}">
-      <strong>Engineering log</strong>
-      <span>Chronological series on restoring the console, security fixes, and operating the fork.</span>
-    </a>
+    {%- endfor %}
   </div>
 </section>
 
 <section class="posts" aria-labelledby="posts-title">
-  <h2 id="posts-title">Posts</h2>
-  <ul class="post-list">
+  <h2 id="posts-title">Recent posts</h2>
+  <ul class="feed">
     {%- for post in site.posts %}
-    <li>
-      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
-      <div>
-        <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+    <li class="feed-item">
+      <div class="feed-meta">
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
         {%- if post.series and site.data.series[post.series] %}
-        <span class="tag">{{ site.data.series[post.series].title | escape }}</span>
+        <span class="chip tonal">{{ site.data.series[post.series].title | escape }}</span>
         {%- endif %}
-        <p>{{ post.description | default: post.excerpt | strip_html | truncatewords: 40 }}</p>
       </div>
+      <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+      <p>{{ post.description | default: post.excerpt | strip_html | truncatewords: 40 }}</p>
     </li>
     {%- endfor %}
   </ul>
