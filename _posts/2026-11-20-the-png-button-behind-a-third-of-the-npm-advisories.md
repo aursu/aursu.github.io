@@ -11,7 +11,7 @@ description: >-
   menu item, and the PDF library it brought along had never been used.
 ---
 
-The restored console came back with the dependencies of February 2025. Its CI has a job that fails on any known vulnerability in the production dependencies, and on that tree [`yarn npm audit`](https://yarnpkg.com/cli/npm/audit) reported 99 advisories, 4 of them critical.
+The restored [MinIO](https://github.com/minio/minio) console came back with the dependencies of February 2025. Its CI has a job that fails on any known vulnerability in the production dependencies, and on that tree [`yarn npm audit`](https://yarnpkg.com/cli/npm/audit) reported 99 advisories, 4 of them critical.
 
 The goal was zero, without removing a feature of the full console. That rules out the shortcut upstream took: deleting the screens that use the vulnerable code.
 
