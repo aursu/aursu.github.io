@@ -1,7 +1,7 @@
 ---
 layout: default
 ---
-<article class="page">
+<article class="page{% if page.wide %} page-wide{% endif %}">
   <h1>{{ page.title | escape }}</h1>
   {%- if page.lead %}
   <p class="lead">{{ page.lead }}</p>

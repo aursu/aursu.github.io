@@ -1,0 +1,78 @@
+# Advisories against MinIO's own server code (github.com/minio/minio, OSV and
+# GitHub advisories) published after the last community release, and their
+# status in the aursu/minio fork. Rendered by /minio-fork/security/.
+# Every cell is checked against its source: the advisory (OSV), the fork's PR
+# and its merge commit, and `git tag --contains` for the first release.
+# A new advisory gets a row in the change that fixes it.
+- cve: CVE-2026-33322
+  ghsa: GHSA-5cx5-wh4m-82fh
+  severity: Critical
+  what: >-
+    OIDC tokens signed with the client secret as an HMAC key were accepted:
+    whoever knows the client secret can forge a token with any policy.
+  prs: [43]
+  origin: granary
+  release: RELEASE.2026-11-24T06-24-34Z.aursu.1
+- cve: CVE-2026-33419
+  ghsa: GHSA-jv87-32hw-hh99
+  severity: Critical
+  what: >-
+    LDAP login answered differently for unknown users and had no limit on
+    attempts, so passwords could be guessed account by account.
+  prs: [54, 55, 56, 57]
+  origin: own
+  release: RELEASE.2026-11-26T08-33-33Z.aursu.2
+- cve: CVE-2026-40344
+  ghsa: GHSA-9c4q-hq6p-c237
+  severity: High
+  what: >-
+    An upload with an unsigned trailer could write an object without a valid
+    signature.
+  prs: [44]
+  origin: granary
+  release: RELEASE.2026-11-24T06-24-34Z.aursu.1
+- cve: CVE-2026-41145
+  ghsa: GHSA-hv4r-mvr4-25vw
+  severity: High
+  what: >-
+    The same upload path, with the credentials in the query string, skipped
+    the signature check.
+  prs: [44]
+  origin: granary
+  release: RELEASE.2026-11-24T06-24-34Z.aursu.1
+- cve: CVE-2026-34204
+  ghsa: GHSA-3rh2-v3gr-35p9
+  severity: High
+  what: >-
+    Encryption metadata sent in replication headers was accepted on a plain
+    upload, from any client allowed to upload.
+  prs: [48]
+  origin: granary
+  release: RELEASE.2026-11-26T08-33-33Z.aursu.2
+- cve: CVE-2026-39414
+  ghsa: GHSA-h749-fxx7-pwpg
+  severity: High
+  what: >-
+    S3 Select read a CSV line of any length into memory: one long line could
+    exhaust the server's memory.
+  prs: [49, 50]
+  origin: granary
+  release: RELEASE.2026-11-26T08-33-33Z.aursu.2
+- cve: CVE-2026-42600
+  ghsa: GHSA-xh8f-g2qw-gcm7
+  severity: Moderate
+  what: >-
+    A storage call between the nodes of a cluster, unused since 2024, read
+    paths outside a drive; it needs the cluster's internal credentials.
+  prs: [64]
+  origin: own
+  release: RELEASE.2026-11-26T08-33-33Z.aursu.2
+- cve: CVE-2025-62506
+  ghsa: GHSA-jjjj-jwhf-8rgr
+  severity: High
+  what: >-
+    Service accounts and STS credentials could act outside their session
+    policy.
+  prs: []
+  origin: upstream
+  release: RELEASE.2025-10-15T17-29-55Z

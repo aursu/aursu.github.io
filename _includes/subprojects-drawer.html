@@ -3,7 +3,7 @@
     <div class="m3-drawer-label">Subprojects</div>
     {%- for proj in site.data.projects %}
       {%- assign proj_active = false %}
-      {%- if page.url == proj.url or page.series == proj.series %}{% assign proj_active = true %}{% endif %}
+      {%- if page.url contains proj.url or page.series == proj.series %}{% assign proj_active = true %}{% endif %}
       {%- assign proj_posts = site.posts | where: "series", proj.series %}
     <div class="m3-drawer-group">
       <a class="m3-drawer-item ripple-host{% if proj_active %} active{% endif %}" href="{{ proj.url | relative_url }}"{% if proj_active %} aria-current="page"{% endif %}>

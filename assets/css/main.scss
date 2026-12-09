@@ -684,6 +684,12 @@ main.wrap {
 .series-banner a { color: inherit; font-weight: 700; }
 
 .prose { max-width: var(--measure); }
+.page-wide .prose { max-width: none; }
+.page-wide .prose > p,
+.page-wide .prose > ul,
+.page-wide .prose > ol { max-width: var(--measure); }
+.page-wide .prose td:first-child { white-space: nowrap; }
+.page-wide .prose td code { overflow-wrap: anywhere; }
 .prose img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
 .prose li + li { margin-top: 0.25rem; }
 .prose blockquote {
