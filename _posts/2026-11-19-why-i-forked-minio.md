@@ -55,6 +55,6 @@ Forking also means owning what upstream left unfixed. Before changing anything, 
 - **71 reachable vulnerabilities in Go dependencies**, according to [`govulncheck`](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck). Every one already had a fixed release: a newer Go toolchain and dependency bumps would clear them. Putting the old console back added none.
 - **A noisy npm audit.** [`yarn npm audit`](https://yarnpkg.com/cli/npm/audit) found 278 advisories in the console's lockfile, 99 of them "in production". Most of those are build tooling that the project lists as a runtime dependency. Four packages actually reach the browser.
 
-The numbers behind each line, CVE by CVE and module by module, are in the [baseline report](https://github.com/aursu/minio/blob/master/fork/reports/03-baseline.md).
+The numbers behind each line, CVE by CVE and module by module, are in the [baseline report](https://github.com/aursu/minio/blob/master/fork/reports/03-baseline.md). Where each CVE is fixed now, and since which release, is on the [security fixes page]({{ '/minio-fork/security/' | relative_url }}).
 
 Next, I needed MinIO's unit tests to run in [Docker](https://www.docker.com) against that untouched baseline, and that had two traps of its own.

@@ -13,6 +13,9 @@
     - title: Downloads
       url: /downloads/
       icon: download
+    - title: Security fixes
+      url: /minio-fork/security/
+      icon: security
     - title: Source (GitHub)
       url: https://github.com/aursu/minio
       icon: code
