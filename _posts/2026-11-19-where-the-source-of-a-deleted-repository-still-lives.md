@@ -13,7 +13,7 @@ description: >-
 
 The [first post]({% post_url 2026-11-19-why-i-forked-minio %}) showed that the full [MinIO](https://github.com/minio/minio) console still compiles: a `go get` of its last full version, `v1.7.6`, and the server builds. That `go get` works because the [Go module proxy](https://proxy.golang.org) keeps every module version it has ever served. But a zip of the code is not something I can maintain. I needed the repository: its history, its tags, and the UI component library the console is built from.
 
-All three repositories were gone. `github.com/minio/console`, its renamed successor `minio/object-browser`, and the component library `minio/mds` answered `404`.
+Both repositories were gone. The console's, under its old name `github.com/minio/console` and its new one `minio/object-browser`, and that of the component library, `minio/mds`, answered `404`.
 
 ## A mirror I did not have to trust
 
