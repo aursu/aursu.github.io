@@ -20,3 +20,19 @@
       url: https://github.com/aursu/minio
       icon: code
       external: true
+- id: school-portal
+  title: School Portal
+  url: /school-portal/
+  series: school-portal
+  icon: school
+  # standalone: the card on / is the only way in. The section is not listed
+  # in the drawer elsewhere; inside it the drawer shows only this section
+  # and a way back to the Notebook.
+  standalone: true
+  description: >-
+    A web application on my home server for school work: lessons synced from
+    a school portal, plans, photos of exercise books, and a journal.
+  links:
+    - title: Development log
+      url: /school-portal/#log
+      icon: article

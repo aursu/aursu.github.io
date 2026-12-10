@@ -1,5 +1,5 @@
 {%- assign series_info = site.data.series[page.series] -%}
-{%- assign series_posts = site.posts | where: "series", page.series | reverse -%}
+{%- assign series_posts = site.documents | where: "series", page.series | sort: "date" -%}
 {%- assign prev_post = nil -%}
 {%- assign next_post = nil -%}
 {%- for p in series_posts -%}

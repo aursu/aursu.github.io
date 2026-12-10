@@ -1,0 +1,30 @@
+{%- comment -%}
+  One project in the drawer: its hub link with a post count, then its links.
+  Posts are counted over site.documents, so a series kept in a collection of
+  its own (a standalone section) is counted too.
+{%- endcomment -%}
+{%- assign proj = include.proj %}
+{%- assign proj_active = false %}
+{%- if page.url contains proj.url or page.series == proj.series %}{% assign proj_active = true %}{% endif %}
+{%- assign proj_posts = site.documents | where: "series", proj.series %}
+<div class="m3-drawer-group">
+  <a class="m3-drawer-item ripple-host{% if proj_active %} active{% endif %}" href="{{ proj.url | relative_url }}"{% if proj_active %} aria-current="page"{% endif %}>
+    <span class="m3-drawer-item-left">
+      {%- if proj.icon %}{% include icon.html name=proj.icon %}{% endif -%}
+      <span>{{ proj.title | escape }}</span>
+    </span>
+    {%- if proj.series and proj_posts.size > 0 %}
+    <span class="m3-drawer-badge">{{ proj_posts.size }}</span>
+    {%- endif %}
+  </a>
+  {%- for sub in proj.links %}
+    {%- assign sub_active = false %}
+    {%- unless sub.external %}
+      {%- if page.url contains sub.url %}{% assign sub_active = true %}{% endif %}
+    {%- endunless %}
+  <a class="m3-drawer-sub ripple-host{% if sub_active %} active{% endif %}" href="{% if sub.external %}{{ sub.url }}{% else %}{{ sub.url | relative_url }}{% endif %}"{% if sub.external %} target="_blank" rel="noopener noreferrer"{% endif %}{% if sub_active %} aria-current="page"{% endif %}>
+    {%- if sub.icon %}{% include icon.html name=sub.icon %}{% endif -%}
+    <span>{{ sub.title | escape }}{% if sub.external %} &nearr;{% endif %}</span>
+  </a>
+  {%- endfor %}
+</div>

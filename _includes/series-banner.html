@@ -1,6 +1,6 @@
 {%- assign series_info = site.data.series[page.series] -%}
 {%- if series_info -%}
-  {%- assign series_posts = site.posts | where: "series", page.series | reverse -%}
+  {%- assign series_posts = site.documents | where: "series", page.series | sort: "date" -%}
   {%- assign part_num = 0 -%}
   {%- for p in series_posts -%}
     {%- if p.url == page.url -%}

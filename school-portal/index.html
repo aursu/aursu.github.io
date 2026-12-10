@@ -1,0 +1,61 @@
+---
+layout: default
+title: School Portal
+description: >-
+  A web application on my home server for school work: lessons synced from a
+  school portal, plans, photos of exercise books, and a journal.
+permalink: /school-portal/
+sitemap: false
+---
+<section class="intro">
+  <h1>School Portal</h1>
+  <p class="lead">A web application on my home server for school work: lessons synced from a school portal, plans, photos of exercise books, and a journal. The application itself is private; this is its development log.</p>
+</section>
+
+<section class="posts" aria-labelledby="log">
+  <div class="section-toolbar">
+    <h2 id="log">Development log</h2>
+    <div class="segmented" role="group" aria-label="Sort posts">
+      <button type="button" class="ripple-host selected" data-order="newest" aria-pressed="true">{% include icon.html name="check" %}<span>Newest first</span></button>
+      <button type="button" class="ripple-host" data-order="oldest" aria-pressed="false">{% include icon.html name="check" %}<span>Oldest first</span></button>
+    </div>
+  </div>
+  {%- assign section_posts = site.school_portal | reverse %}
+  <ul id="section-feed" class="feed">
+    {%- for post in section_posts %}
+    <li class="feed-item" data-ts="{{ post.date | date: '%s' }}">
+      <div class="feed-meta">
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
+      </div>
+      <a class="post-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+      <p>{{ post.description | default: post.excerpt | strip_html | truncatewords: 40 }}</p>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+
+<script>
+  (function () {
+    var list = document.getElementById('section-feed');
+    var buttons = document.querySelectorAll('[data-order]');
+    if (!list || !buttons.length) return;
+    var items = Array.prototype.slice.call(list.children);
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var order = btn.getAttribute('data-order');
+        buttons.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle('selected', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        var sorted = items.slice().sort(function (a, b) {
+          var ta = Number(a.getAttribute('data-ts')) || 0;
+          var tb = Number(b.getAttribute('data-ts')) || 0;
+          return order === 'oldest' ? ta - tb : tb - ta;
+        });
+        sorted.forEach(function (el) { list.appendChild(el); });
+      });
+    });
+  })();
+</script>
