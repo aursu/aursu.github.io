@@ -4,3 +4,9 @@ minio-fork:
   description: >-
     Open-source continuation of community MinIO: restored full web console,
     security fixes, signed Linux binaries, and the Kubernetes Operator.
+school-portal:
+  title: School Portal
+  url: /school-portal/
+  description: >-
+    Building a web application for school work on a home server, step by
+    step.

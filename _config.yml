@@ -22,6 +22,25 @@ plugins:
   - jekyll-seo-tag
   - jekyll-sitemap
 
+# A section with one door (/school-portal/): its posts are a collection of
+# their own, not site.posts, so the home feed, /blog/ and the RSS feed
+# (jekyll-feed reads only site.posts) never list them. The sitemap reads
+# every collection, hence sitemap: false. The section's card on / is its
+# only entry point; see standalone in _data/projects.yml.
+collections:
+  school_portal:
+    output: true
+    permalink: /school-portal/:year/:month/:day/:title:output_ext
+
+defaults:
+  - scope:
+      path: ""
+      type: school_portal
+    values:
+      layout: post
+      series: school-portal
+      sitemap: false
+
 exclude:
   - Gemfile
   - Gemfile.lock

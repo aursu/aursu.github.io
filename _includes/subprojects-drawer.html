@@ -1,32 +1,34 @@
-<aside id="subprojects-drawer" class="m3-drawer" aria-label="Subprojects">
+{%- comment -%}
+  Two modes. Inside a standalone section (standalone: true in
+  _data/projects.yml) the drawer shows that section alone and a way back to
+  the Notebook. Everywhere else it lists the other projects; a standalone
+  section is reached only through its card on /.
+{%- endcomment -%}
+{%- assign current_standalone = nil %}
+{%- for proj in site.data.projects %}
+  {%- if proj.standalone %}
+    {%- if page.url contains proj.url or page.series == proj.series %}{% assign current_standalone = proj %}{% endif %}
+  {%- endif %}
+{%- endfor %}
+<aside id="subprojects-drawer" class="m3-drawer" aria-label="{% if current_standalone %}{{ current_standalone.title | escape }}{% else %}Subprojects{% endif %}">
   <div class="m3-drawer-inner">
+    {%- if current_standalone %}
+    <a class="m3-drawer-item ripple-host" href="{{ '/' | relative_url }}">
+      <span class="m3-drawer-item-left">
+        {%- include icon.html name="arrow_back" -%}
+        <span>Notebook</span>
+      </span>
+    </a>
+    <div class="m3-drawer-label">Section</div>
+    {%- include drawer-project.html proj=current_standalone %}
+    {%- else %}
     <div class="m3-drawer-label">Subprojects</div>
     {%- for proj in site.data.projects %}
-      {%- assign proj_active = false %}
-      {%- if page.url contains proj.url or page.series == proj.series %}{% assign proj_active = true %}{% endif %}
-      {%- assign proj_posts = site.posts | where: "series", proj.series %}
-    <div class="m3-drawer-group">
-      <a class="m3-drawer-item ripple-host{% if proj_active %} active{% endif %}" href="{{ proj.url | relative_url }}"{% if proj_active %} aria-current="page"{% endif %}>
-        <span class="m3-drawer-item-left">
-          {%- if proj.icon %}{% include icon.html name=proj.icon %}{% endif -%}
-          <span>{{ proj.title | escape }}</span>
-        </span>
-        {%- if proj.series and proj_posts.size > 0 %}
-        <span class="m3-drawer-badge">{{ proj_posts.size }}</span>
-        {%- endif %}
-      </a>
-      {%- for sub in proj.links %}
-        {%- assign sub_active = false %}
-        {%- unless sub.external %}
-          {%- if page.url contains sub.url %}{% assign sub_active = true %}{% endif %}
-        {%- endunless %}
-      <a class="m3-drawer-sub ripple-host{% if sub_active %} active{% endif %}" href="{% if sub.external %}{{ sub.url }}{% else %}{{ sub.url | relative_url }}{% endif %}"{% if sub.external %} target="_blank" rel="noopener noreferrer"{% endif %}{% if sub_active %} aria-current="page"{% endif %}>
-        {%- if sub.icon %}{% include icon.html name=sub.icon %}{% endif -%}
-        <span>{{ sub.title | escape }}{% if sub.external %} &nearr;{% endif %}</span>
-      </a>
-      {%- endfor %}
-    </div>
+      {%- unless proj.standalone %}
+    {%- include drawer-project.html proj=proj %}
+      {%- endunless %}
     {%- endfor %}
+    {%- endif %}
   </div>
 </aside>
 <div id="drawer-backdrop" class="m3-backdrop" hidden></div>

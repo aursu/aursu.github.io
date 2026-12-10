@@ -1,0 +1,37 @@
+<svg class="dg" viewBox="0 0 820 340" role="img" aria-labelledby="sp-overview-title sp-overview-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="sp-overview-title">Who does what</title>
+  <desc id="sp-overview-desc">A phone or Mac browser views pages and uploads photos to a web application on the home server, which holds pages, an API, a database and photo storage. A sync job brings lesson entries from the school portal into it. On request, the AI reads new entries and photos through the API and writes plans, verdicts and journal notes back.</desc>
+  <defs>
+    <marker id="sp-overview-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <line class="dg-edge" x1="182" y1="109" x2="278" y2="109" marker-start="url(#sp-overview-arrow)" marker-end="url(#sp-overview-arrow)"/>
+  <text class="dg-label" x="230" y="97">view, upload</text>
+  <line class="dg-edge" x1="180" y1="221" x2="278" y2="221" marker-end="url(#sp-overview-arrow)"/>
+  <rect class="dg-pill" x="203" y="209" width="54" height="24" rx="12"/>
+  <text class="dg-pill-label" x="230" y="225">sync</text>
+  <line class="dg-edge" x1="490" y1="154" x2="638" y2="154" marker-end="url(#sp-overview-arrow)"/>
+  <text class="dg-label" x="564" y="142">new entries, photos</text>
+  <line class="dg-edge" x1="640" y1="180" x2="492" y2="180" marker-end="url(#sp-overview-arrow)"/>
+  <text class="dg-label" x="564" y="198">plans, verdicts,</text>
+  <text class="dg-label" x="564" y="213">journal notes</text>
+  <rect class="dg-node" x="20" y="73" width="160" height="72" rx="16"/>
+  <text class="dg-title" x="100" y="104">Phone or Mac</text>
+  <text class="dg-sub" x="100" y="125">browser</text>
+  <rect class="dg-node" x="20" y="185" width="160" height="72" rx="16"/>
+  <text class="dg-title" x="100" y="216">School portal</text>
+  <text class="dg-sub" x="100" y="237">lesson entries</text>
+  <rect class="dg-group" x="280" y="20" width="210" height="300" rx="20"/>
+  <text class="dg-group-title" x="385" y="50">Web application</text>
+  <text class="dg-group-sub" x="385" y="70">on the home server</text>
+  <rect class="dg-part" x="298" y="86" width="174" height="46" rx="12"/>
+  <text class="dg-part-label" x="385" y="114">Pages</text>
+  <rect class="dg-part" x="298" y="142" width="174" height="46" rx="12"/>
+  <text class="dg-part-label" x="385" y="170">API</text>
+  <rect class="dg-part" x="298" y="198" width="174" height="46" rx="12"/>
+  <text class="dg-part-label" x="385" y="226">Database</text>
+  <rect class="dg-part" x="298" y="254" width="174" height="46" rx="12"/>
+  <text class="dg-part-label" x="385" y="282">Photo storage</text>
+  <rect class="dg-accent" x="640" y="114" width="160" height="104" rx="16"/>
+  <text class="dg-title" x="720" y="160">The AI</text>
+  <text class="dg-sub" x="720" y="181">on request</text>
+</svg>

@@ -691,6 +691,32 @@ main.wrap {
 .page-wide .prose td:first-child { white-space: nowrap; }
 .page-wide .prose td code { overflow-wrap: anywhere; }
 .prose img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
+.prose figure.diagram { margin: 1.5rem 0; overflow-x: auto; }
+.prose figure.diagram figcaption {
+  margin-top: 0.5rem;
+  color: var(--md-on-surface-variant);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* Inline SVG diagrams (_includes/diagrams/): drawn with the theme tokens, so
+   they follow the light and dark schemes and use the site's fonts. */
+.dg { display: block; width: 100%; min-width: 560px; height: auto; font-family: inherit; }
+.dg text { text-anchor: middle; }
+.dg-node { fill: var(--md-surface-container-low); stroke: var(--md-outline); stroke-width: 1; }
+.dg-group { fill: var(--md-primary-container); stroke: var(--md-primary); stroke-width: 1.5; }
+.dg-part { fill: var(--md-surface-container-low); stroke: var(--md-outline-variant); stroke-width: 1; }
+.dg-accent { fill: var(--md-secondary-container); stroke: var(--md-outline); stroke-width: 1; }
+.dg-pill { fill: var(--md-surface); stroke: var(--md-primary); stroke-width: 1.5; }
+.dg-edge { fill: none; stroke: var(--md-on-surface-variant); stroke-width: 1.5; }
+.dg-head { fill: var(--md-on-surface-variant); }
+.dg-title { fill: var(--md-on-surface); font-size: 16px; font-weight: 500; }
+.dg-sub { fill: var(--md-on-surface-variant); font-size: 14px; }
+.dg-group-title { fill: var(--md-on-primary-container); font-size: 16px; font-weight: 500; }
+.dg-group-sub { fill: var(--md-on-primary-container); font-size: 14px; }
+.dg-part-label { fill: var(--md-on-surface); font-size: 15px; }
+.dg-label { fill: var(--md-on-surface-variant); font-size: 13px; }
+.dg-pill-label { fill: var(--md-primary); font-size: 13px; font-weight: 500; }
 .prose li + li { margin-top: 0.25rem; }
 .prose blockquote {
   margin-left: 0;
