@@ -40,4 +40,4 @@ Two steps are worth a sentence each. The last critical one was `tar`, pulled in 
 
 Why each version was chosen, and the alternatives, are in the console's notes, starting with [the one on the PNG export](https://github.com/aursu/console/blob/master/fork/notes/06-png-export-html2canvas.md).
 
-The move to Node 26 also left Node 18 behind, and the same had to happen on the [Go](https://go.dev) side: the server and the console were still built with Go 1.24.
+The move to Node 26 also left Node 18 behind, and the same had to happen on the [Go](https://go.dev) side: the server was still built with Go 1.24, and the console with Go 1.23.
