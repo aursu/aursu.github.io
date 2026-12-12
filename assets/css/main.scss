@@ -717,6 +717,13 @@ main.wrap {
 .dg-part-label { fill: var(--md-on-surface); font-size: 15px; }
 .dg-label { fill: var(--md-on-surface-variant); font-size: 13px; }
 .dg-pill-label { fill: var(--md-primary); font-size: 13px; font-weight: 500; }
+.dg .dg-start { text-anchor: start; }
+.dg .dg-end { text-anchor: end; }
+.dg-lifeline { stroke: var(--md-outline); stroke-width: 1; stroke-dasharray: 4 4; }
+.dg-edge-accent { fill: none; stroke: var(--md-primary); stroke-width: 2; }
+.dg-head-accent { fill: var(--md-primary); }
+.dg-label-accent { fill: var(--md-primary); font-size: 13px; font-weight: 500; }
+.dg-code { fill: var(--md-on-surface-variant); font-family: var(--mono); font-size: 12px; }
 .prose li + li { margin-top: 0.25rem; }
 .prose blockquote {
   margin-left: 0;
