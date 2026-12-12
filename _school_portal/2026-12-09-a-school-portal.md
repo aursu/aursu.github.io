@@ -1,6 +1,6 @@
 ---
 title: "A School Portal"
-date: 2026-12-09 10:00:00 +0100
+date: 2026-12-09 08:00:00 +0100
 categories: [school-portal, planning]
 description: "It started as a script to read homework from a school portal. One conversation later it was a web application on my home server."
 ---
@@ -130,5 +130,5 @@ series.
 - **Approach:** small steps. Each piece is a diff I read before the next
   one starts.
 
-The next post is the stack itself: what each layer is for, why it was
-chosen, and which alternatives lost.
+The next posts go back over that day one step at a time, starting with the
+first design for reading the homework.

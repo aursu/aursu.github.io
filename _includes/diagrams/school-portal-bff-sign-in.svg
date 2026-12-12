@@ -1,0 +1,38 @@
+<svg class="dg" viewBox="0 0 820 530" role="img" aria-labelledby="sp-bff-title sp-bff-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="sp-bff-title">Sign-in with Google through the backend</title>
+  <desc id="sp-bff-desc">1. The browser asks the API to sign in. 2. The API redirects it to Google. 3. The user signs in at Google. 4. Google redirects the browser back with a one-time code. 5. The browser hands the code to the API. 6. The API exchanges the code for tokens with Google, server to server. 7. The API gives the browser a session cookie. 8. Every later API call carries the cookie. The tokens never reach the browser.</desc>
+  <defs>
+    <marker id="sp-bff-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="sp-bff-arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.25" markerHeight="5.25" orient="auto-start-reverse"><path class="dg-head-accent" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <line class="dg-lifeline" x1="130" y1="76" x2="130" y2="515"/>
+  <line class="dg-lifeline" x1="410" y1="76" x2="410" y2="515"/>
+  <line class="dg-lifeline" x1="690" y1="76" x2="690" y2="515"/>
+  <rect class="dg-node" x="40" y="16" width="180" height="60" rx="16"/>
+  <text class="dg-title" x="130" y="43">Browser</text>
+  <text class="dg-sub" x="130" y="63">the React app</text>
+  <rect class="dg-group" x="320" y="16" width="180" height="60" rx="16"/>
+  <text class="dg-group-title" x="410" y="43">API</text>
+  <text class="dg-group-sub" x="410" y="63">Spring Boot</text>
+  <rect class="dg-accent" x="600" y="16" width="180" height="60" rx="16"/>
+  <text class="dg-title" x="690" y="43">Google</text>
+  <text class="dg-sub" x="690" y="63">accounts</text>
+  <line class="dg-edge" x1="130" y1="128" x2="408" y2="128" marker-end="url(#sp-bff-arrow)"/>
+  <text class="dg-label dg-start" x="144" y="120">1. sign in</text>
+  <text class="dg-code dg-start" x="144" y="144">/oauth2/authorization/google</text>
+  <line class="dg-edge" x1="410" y1="184" x2="132" y2="184" marker-end="url(#sp-bff-arrow)"/>
+  <text class="dg-label dg-end" x="396" y="176">2. redirect to Google</text>
+  <line class="dg-edge" x1="130" y1="236" x2="688" y2="236" marker-end="url(#sp-bff-arrow)"/>
+  <text class="dg-label dg-start" x="144" y="228">3. Google account, password, consent</text>
+  <line class="dg-edge" x1="690" y1="288" x2="132" y2="288" marker-end="url(#sp-bff-arrow)"/>
+  <text class="dg-label dg-end" x="676" y="280">4. redirect back with a one-time code</text>
+  <line class="dg-edge" x1="130" y1="340" x2="408" y2="340" marker-end="url(#sp-bff-arrow)"/>
+  <text class="dg-label dg-start" x="144" y="332">5. the code</text>
+  <text class="dg-code dg-start" x="144" y="356">/login/oauth2/code/google</text>
+  <line class="dg-edge-accent" x1="410" y1="396" x2="688" y2="396" marker-end="url(#sp-bff-arrow-accent)"/>
+  <text class="dg-label-accent dg-start" x="424" y="388">6. code → tokens, server to server</text>
+  <line class="dg-edge-accent" x1="410" y1="448" x2="132" y2="448" marker-end="url(#sp-bff-arrow-accent)"/>
+  <text class="dg-label-accent dg-end" x="396" y="440">7. session cookie (HttpOnly)</text>
+  <line class="dg-edge" x1="130" y1="500" x2="408" y2="500" marker-end="url(#sp-bff-arrow)"/>
+  <text class="dg-label dg-start" x="144" y="492">8. every API call carries the cookie</text>
+</svg>
