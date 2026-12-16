@@ -1,0 +1,50 @@
+<svg class="dg" viewBox="0 0 820 160" role="img" aria-labelledby="sp-roadmap-title sp-roadmap-desc" xmlns="http://www.w3.org/2000/svg">
+  <title id="sp-roadmap-title">Seven stages from design to a working application</title>
+  <desc id="sp-roadmap-desc">1. Sync: homework on request. 2. Skeleton: sign-in and one page. 3. Entries: the portal inside the app. 4. On the server: the phone reaches it over https. 5. Photos: upload and viewer. 6. The AI’s loop: plans and verdicts. 7. Journal: the weekly view. Stage 1 is next.</desc>
+  <defs>
+    <marker id="sp-roadmap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-head" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+  <line class="dg-edge" x1="80" y1="60" x2="155" y2="60" marker-end="url(#sp-roadmap-arrow)"/>
+  <line class="dg-edge" x1="197" y1="60" x2="271" y2="60" marker-end="url(#sp-roadmap-arrow)"/>
+  <line class="dg-edge" x1="313" y1="60" x2="388" y2="60" marker-end="url(#sp-roadmap-arrow)"/>
+  <line class="dg-edge" x1="430" y1="60" x2="505" y2="60" marker-end="url(#sp-roadmap-arrow)"/>
+  <line class="dg-edge" x1="547" y1="60" x2="621" y2="60" marker-end="url(#sp-roadmap-arrow)"/>
+  <line class="dg-edge" x1="663" y1="60" x2="738" y2="60" marker-end="url(#sp-roadmap-arrow)"/>
+  <rect class="dg-pill" x="35" y="10" width="50" height="22" rx="11"/>
+  <text class="dg-pill-label" x="60" y="25">next</text>
+  <circle class="dg-group" cx="60" cy="60" r="18"/>
+  <text class="dg-group-title" x="60" y="66">1</text>
+  <text class="dg-title" x="60" y="106">Sync</text>
+  <text class="dg-sub" x="60" y="126">homework</text>
+  <text class="dg-sub" x="60" y="143">on request</text>
+  <circle class="dg-node" cx="177" cy="60" r="18"/>
+  <text class="dg-title" x="177" y="66">2</text>
+  <text class="dg-title" x="177" y="106">Skeleton</text>
+  <text class="dg-sub" x="177" y="126">sign-in,</text>
+  <text class="dg-sub" x="177" y="143">one page</text>
+  <circle class="dg-node" cx="293" cy="60" r="18"/>
+  <text class="dg-title" x="293" y="66">3</text>
+  <text class="dg-title" x="293" y="106">Entries</text>
+  <text class="dg-sub" x="293" y="126">the portal</text>
+  <text class="dg-sub" x="293" y="143">in the app</text>
+  <circle class="dg-node" cx="410" cy="60" r="18"/>
+  <text class="dg-title" x="410" y="66">4</text>
+  <text class="dg-title" x="410" y="106">On the server</text>
+  <text class="dg-sub" x="410" y="126">the phone</text>
+  <text class="dg-sub" x="410" y="143">over https</text>
+  <circle class="dg-node" cx="527" cy="60" r="18"/>
+  <text class="dg-title" x="527" y="66">5</text>
+  <text class="dg-title" x="527" y="106">Photos</text>
+  <text class="dg-sub" x="527" y="126">upload</text>
+  <text class="dg-sub" x="527" y="143">and viewer</text>
+  <circle class="dg-node" cx="643" cy="60" r="18"/>
+  <text class="dg-title" x="643" y="66">6</text>
+  <text class="dg-title" x="643" y="106">The AI’s loop</text>
+  <text class="dg-sub" x="643" y="126">plans and</text>
+  <text class="dg-sub" x="643" y="143">verdicts</text>
+  <circle class="dg-node" cx="760" cy="60" r="18"/>
+  <text class="dg-title" x="760" y="66">7</text>
+  <text class="dg-title" x="760" y="106">Journal</text>
+  <text class="dg-sub" x="760" y="126">the weekly</text>
+  <text class="dg-sub" x="760" y="143">view</text>
+</svg>
