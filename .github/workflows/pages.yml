@@ -64,6 +64,9 @@ jobs:
 
       - name: Build the documentation
         run: |
+          # The runner image's package index can name versions the mirror
+          # no longer has (404): refresh it first.
+          sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends vim-nox jq
           pip install -r docs/requirements.txt
           ./docs/build-pages.sh "$GITHUB_WORKSPACE/_site/minio"
