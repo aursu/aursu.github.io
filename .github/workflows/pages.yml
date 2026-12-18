@@ -4,9 +4,13 @@ name: Pages
 #   /                       this repository (Jekyll)
 #   /minio/                 the aursu/minio documentation, built from
 #                           aursu/docs with its build-pages.sh
+#   /minio/kes/             the KES documentation, built from the fork
+#                           branch of aursu/minio-kes-docs with its
+#                           install-hugo.sh and build-pages.sh
 #   /server/minio/release/  release information for the server's self-update
 #   /client/mc/release/     the same for mc
-# The schedule picks up changes merged into aursu/docs and new releases.
+# The schedule picks up changes merged into aursu/docs and
+# aursu/minio-kes-docs, and new releases.
 
 on:
   push:
@@ -63,6 +67,21 @@ jobs:
           sudo apt-get install -y --no-install-recommends vim-nox jq
           pip install -r docs/requirements.txt
           ./docs/build-pages.sh "$GITHUB_WORKSPACE/_site/minio"
+
+      - name: Check out the KES documentation
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: aursu/minio-kes-docs
+          ref: fork
+          path: kes-docs
+          fetch-depth: 0  # page dates come from git
+
+      # After the aursu/minio documentation: /minio/kes/ is a directory of
+      # its own inside /minio/ (that build has no kes/ of its own).
+      - name: Build the KES documentation
+        run: |
+          ./kes-docs/install-hugo.sh "$RUNNER_TEMP/bin"
+          PATH="$RUNNER_TEMP/bin:$PATH" ./kes-docs/build-pages.sh "$GITHUB_WORKSPACE/_site/minio/kes"
 
       # Release information for self-update, in dl.min.io's layout:
       #   /server/minio/release/linux-<arch>/minio.sha256sum  (mc admin update,

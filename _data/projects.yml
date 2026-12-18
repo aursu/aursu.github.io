@@ -10,6 +10,9 @@
     - title: Documentation
       url: /minio/
       icon: book
+    - title: KES documentation
+      url: /minio/kes/
+      icon: book
     - title: Downloads
       url: /downloads/
       icon: download
