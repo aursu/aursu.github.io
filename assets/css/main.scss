@@ -420,6 +420,12 @@ main.wrap {
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
 }
 
+/* Four cards: two by two where two fit, one column on narrow screens
+   (three columns would leave the fourth card alone on its row). */
+.cards-4 {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
 .card {
   display: flex;
   flex-direction: column;
