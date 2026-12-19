@@ -5,7 +5,9 @@
 # and its merge commit, and `git tag --contains` for the first release.
 # forks: the community forks whose public fixes the PRs cherry-pick, with
 # their authors; own: the PRs also carry the fork's own code; upstream: fixed
-# before the fork.
+# before the fork; url: the advisory when it is not in GitHub's global
+# advisory database (a fork repository's own advisory).
+# Severity is GitHub's.
 # A new advisory gets a row in the change that fixes it.
 - cve: CVE-2026-33322
   ghsa: GHSA-5cx5-wh4m-82fh
@@ -62,6 +64,26 @@
   forks: [relvo-labs/granary, pgsty/silo]
   own: true
   release: RELEASE.2026-11-26T08-33-33Z.aursu.2
+- cve: CVE-2026-97731
+  ghsa: GHSA-r7wh-x6rf-8g63
+  severity: High
+  what: >-
+    Signature V4 did not refuse x-amz-* headers left out of the signed list:
+    the holder of a presigned PUT URL for one object could add a copy source
+    and copy any object the signer can read.
+  prs: [242]
+  own: true
+  release: RELEASE.2026-12-17T22-36-52Z.aursu.17
+- cve: CVE-2026-122267
+  ghsa: GHSA-48rv-pgqh-mhjg
+  url: https://github.com/chainguard-forks/minio/security/advisories/GHSA-48rv-pgqh-mhjg
+  severity: High
+  what: >-
+    The same flaw, reported separately: a presigned PUT URL escalated into a
+    read from another bucket.
+  prs: [242]
+  own: true
+  release: RELEASE.2026-12-17T22-36-52Z.aursu.17
 - cve: CVE-2026-42600
   ghsa: GHSA-xh8f-g2qw-gcm7
   severity: Moderate
@@ -71,6 +93,25 @@
   prs: [64]
   own: true
   release: RELEASE.2026-11-26T08-33-33Z.aursu.2
+- cve: CVE-2026-113466
+  ghsa: GHSA-q95x-chg5-qwqh
+  severity: Moderate
+  what: >-
+    The console's session key and the SSO state key were derived from the
+    deployment ID, which any user with write access can read: a leaked
+    session cookie could be decrypted and an SSO state forged.
+  prs: [251]
+  own: true
+  release: RELEASE.2026-12-18T14-49-06Z.aursu.18
+- cve: CVE-2026-150417
+  ghsa: GHSA-h868-cr9g-qmhj
+  severity: Low
+  what: >-
+    Server self-update checked the signature over the downloaded bytes only,
+    not bound to the release asset and tag, and took any source URL.
+  prs: [251]
+  own: true
+  release: RELEASE.2026-12-18T14-49-06Z.aursu.18
 - cve: CVE-2025-62506
   ghsa: GHSA-jjjj-jwhf-8rgr
   severity: High
