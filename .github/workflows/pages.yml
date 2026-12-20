@@ -67,7 +67,9 @@ jobs:
           # The runner image's package index can name versions the mirror
           # no longer has (404): refresh it first.
           sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends vim-nox jq
+          # asciidoc and pandoc: the Operator CRD reference, converted from
+          # the Operator release's AsciiDoc (docs/sync-minio-operator-crd.sh).
+          sudo apt-get install -y --no-install-recommends vim-nox jq asciidoc-base pandoc
           pip install -r docs/requirements.txt
           ./docs/build-pages.sh "$GITHUB_WORKSPACE/_site/minio"
 
