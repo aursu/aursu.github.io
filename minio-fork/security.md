@@ -38,19 +38,18 @@ have no advisory of their own:
 - the other request parts a Signature V4 does not cover are refused too, in
   the class of CVE-2026-97731
   ([#248](https://github.com/aursu/minio/pull/248), `RELEASE.2026-12-18T14-49-06Z.aursu.18`);
-- four issues that the community fork
+- three issues that the community fork
   [relvo-labs/granary](https://github.com/relvo-labs/granary) labels
-  CVE-2026-55800, CVE-2026-55801, CVE-2026-55802 and CVE-2026-55815; no CVE
-  record is published for them, so they have no row. A replica status set
-  without the replication right
-  ([#196](https://github.com/aursu/minio/pull/196)), OpenID keys kept per
-  provider with the issuer checked
+  CVE-2026-55800, CVE-2026-55802 and CVE-2026-55815; no CVE record is
+  published for them, so they have no row. A replica status set without the
+  replication right ([#196](https://github.com/aursu/minio/pull/196)), OpenID
+  keys kept per provider with the issuer checked
   ([#197](https://github.com/aursu/minio/pull/197)) and site-replication
   netperf without authentication
   ([#193](https://github.com/aursu/minio/pull/193)) are fixed since
-  `RELEASE.2026-12-11T23-52-10Z.aursu.14`; POST fan-out entries authorized as
-  the uploads they are ([#246](https://github.com/aursu/minio/pull/246)) since
-  `RELEASE.2026-12-18T14-49-06Z.aursu.18`.
+  `RELEASE.2026-12-11T23-52-10Z.aursu.14`. The fourth, granary's
+  CVE-2026-55801 (POST fan-out entries not authorized as uploads), was
+  published as CVE-2026-156782 and has its row above.
 
 **Checking a running server:** `mc admin info <alias>` shows each server's
 version as a release time. A server at or after the time in the last column has
