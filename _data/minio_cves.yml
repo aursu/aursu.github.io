@@ -112,6 +112,16 @@
   prs: [251]
   own: true
   release: RELEASE.2026-12-18T14-49-06Z.aursu.18
+- cve: CVE-2026-156782
+  ghsa: GHSA-pw87-fjp6-4j8m
+  severity: High
+  what: >-
+    A POST form's x-minio-fanout-list entries were not authorized as uploads:
+    a user allowed to write one key or prefix could overwrite any object in
+    the bucket.
+  prs: [246]
+  own: true
+  release: RELEASE.2026-12-18T14-49-06Z.aursu.18
 - cve: CVE-2025-62506
   ghsa: GHSA-jjjj-jwhf-8rgr
   severity: High
