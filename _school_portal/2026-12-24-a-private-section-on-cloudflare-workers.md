@@ -43,18 +43,6 @@ The second fact matters more than the first. Whatever a page shows, its
 source sits in a public repository. A "hidden" section on this site would
 be readable on GitHub by anyone who opens the repository.
 
-Two workarounds come up quickly, and both fail:
-
-- **Encrypt the pages in the browser** (tools like
-  [StatiCrypt](https://github.com/robinmoisson/staticrypt)): the page is
-  published encrypted and a password decrypts it locally. It is one
-  shared password with no names attached, so access cannot be taken from
-  one person without changing it for everybody. The encrypted text stays
-  in a public repository for good, so a weak password can be guessed
-  offline, as often as the attacker likes.
-- **An unlisted address**: not protection. Addresses leak, and the source
-  is public anyway.
-
 So the private part has to be a separate site, from a private
 repository, behind a real sign-in.
 
@@ -147,7 +135,7 @@ of thing that changes silently when the file is edited a year later.
 is Cloudflare's sign-in gate. A request to a protected address meets a
 login page first; the site is served only after the person has proven
 who they are and a policy has said yes. Nothing reaches the browser
-before that, which is the difference from the encrypted-page approach.
+before that.
 
 The free plan costs "$0 forever" with a "50 user limit"
 ([plans](https://www.cloudflare.com/plans/zero-trust-services/)). A
