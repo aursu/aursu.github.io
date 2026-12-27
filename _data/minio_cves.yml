@@ -122,6 +122,92 @@
   prs: [246]
   own: true
   release: RELEASE.2026-12-18T14-49-06Z.aursu.18
+- cve: CVE-2026-55801
+  ghsa: GHSA-8ccj-468q-hr6m
+  severity: High
+  what: >-
+    The issue of CVE-2026-156782, published again in MinIO's own advisory:
+    POST fan-out entries were not authorized as uploads.
+  prs: [246]
+  own: true
+  release: RELEASE.2026-12-18T14-49-06Z.aursu.18
+- cve: CVE-2026-55802
+  ghsa: GHSA-c8p9-q6rq-cph8
+  severity: High
+  what: >-
+    With more than one OpenID provider, the token issuer was not checked: a
+    token of one provider whose audience named another provider's client got
+    credentials under that other provider's role policy.
+  prs: [197]
+  own: true
+  release: RELEASE.2026-12-11T23-52-10Z.aursu.14
+- cve: CVE-2026-55813
+  ghsa: GHSA-4rc6-24hf-gc3r
+  severity: High
+  what: >-
+    The s3:ExistingObjectTag condition on reads was evaluated against tags
+    sent with the request instead of the object's stored tags, so a policy
+    on object tags could be passed with forged tags.
+  prs: [192]
+  own: true
+  release: RELEASE.2026-12-11T23-52-10Z.aursu.14
+- cve: CVE-2026-55815
+  ghsa: GHSA-mp9p-qvww-jf8r
+  severity: Moderate
+  what: >-
+    The site-replication network test endpoints answered without
+    authentication: any client that reached the API port could make the
+    server read unbounded bodies or send traffic to its peers.
+  prs: [193]
+  own: true
+  release: RELEASE.2026-12-11T23-52-10Z.aursu.14
+- cve: CVE-2026-55816
+  ghsa: GHSA-848r-3mch-2cp4
+  severity: Moderate
+  what: >-
+    Listing inside a zip archive needed s3:ListBucket only, not s3:GetObject
+    on the archive, and showed the names and sizes of its members.
+  prs: [196]
+  own: true
+  release: RELEASE.2026-12-11T23-52-10Z.aursu.14
+- cve: CVE-2026-55817
+  ghsa: GHSA-r455-8fm9-jpm2
+  severity: Moderate
+  what: >-
+    The member index of an SSE-S3 or SSE-KMS encrypted zip archive was stored
+    unencrypted in the object's metadata on the drives; an index an older
+    release stored that way is replaced.
+  prs: [210]
+  own: true
+  release: RELEASE.2026-12-12T17-34-29Z.aursu.15
+- cve: CVE-2026-55819
+  ghsa: GHSA-6jh8-qg67-gc94
+  severity: Moderate
+  what: >-
+    The server-update URL could name any address, the cloud metadata service
+    included, and the response came back to the administrator (SSRF).
+  prs: [251]
+  own: true
+  release: RELEASE.2026-12-18T14-49-06Z.aursu.18
+- cve: CVE-2026-55820
+  ghsa: GHSA-9gv6-rrqc-p9vm
+  severity: Moderate
+  what: >-
+    aws:SourceIp was taken from X-Forwarded-For, X-Real-IP or Forwarded
+    headers sent by any client, so IP conditions in policies could be passed
+    with a forged address.
+  prs: [51, 52, 61, 62]
+  own: true
+  release: RELEASE.2026-11-26T08-33-33Z.aursu.2
+- cve: CVE-2026-55821
+  ghsa: GHSA-5c4q-gv7c-295w
+  severity: Moderate
+  what: >-
+    The s3:ExistingObjectTag condition on PutObjectTagging was evaluated
+    against the new tags in the request instead of the object's stored tags.
+  prs: [192]
+  own: true
+  release: RELEASE.2026-12-11T23-52-10Z.aursu.14
 - cve: CVE-2025-62506
   ghsa: GHSA-jjjj-jwhf-8rgr
   severity: High
